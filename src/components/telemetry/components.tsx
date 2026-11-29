@@ -1362,7 +1362,7 @@ export function PayAllCard({
    AppHeader — Header 1 (Command Bar) ONLY
    - Nav: Home, Ranks (Players menu removed per user request)
    - Month pill with explicit "Today" button when viewing another month
-   - Theme dropdown: System / Dark / Light
+   - Theme dropdown: Auto / Dark / Light
    - Compact Role dropdown + Admin Collect button + Reset
    ================================================================ */
 /* ================================================================
@@ -1598,7 +1598,7 @@ export function AppHeader({
 
         {/* Right: Theme Popover + Auth Account */}
         <div className="relative flex flex-wrap items-center gap-2">
-          {/* Theme Popover: System / Light / Dark */}
+          {/* Theme Popover: Auto / Light / Dark */}
           <Popover open={themeMenuOpen} onOpenChange={setThemeMenuOpen}>
             <PopoverTrigger
               aria-label="Appearance theme"
@@ -1608,14 +1608,16 @@ export function AppHeader({
               {themePref === "light" && <Sun size={17} weight="bold" />}
               {themePref === "dark" && <Moon size={17} weight="bold" />}
               <span className="hidden sm:inline">
-                {themePref[0].toUpperCase() + themePref.slice(1)}
+                {themePref === "system"
+                  ? "Auto"
+                  : themePref[0].toUpperCase() + themePref.slice(1)}
               </span>
               <CaretDown size={13} weight="bold" />
             </PopoverTrigger>
             <PopoverContent align="end" className="w-44 p-1.5">
               {(
                 [
-                  { id: "system", label: "System", icon: Monitor },
+                  { id: "system", label: "Auto", icon: Monitor },
                   { id: "light", label: "Light", icon: Sun },
                   { id: "dark", label: "Dark", icon: Moon },
                 ] as const
