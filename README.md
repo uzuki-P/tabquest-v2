@@ -83,6 +83,12 @@ just db-migrate-local
 CI=true bunx wrangler d1 migrations apply tabquest-db --local
 ```
 
+Optional: add mock players, bills, and payments to test with (`just db-seed-mock --reset` removes them again):
+
+```bash
+just db-seed-mock
+```
+
 ### 4. Start the dev server
 
 ```bash
@@ -120,13 +126,9 @@ Create a local `wrangler.prod.jsonc` (gitignored) copied from `wrangler.jsonc`, 
 CI=true bunx wrangler d1 migrations apply tabquest-db --remote --config wrangler.prod.jsonc
 ```
 
-### 3. Build & deploy
+### 3. Deploy
 
-```bash
-just deploy
-# or:
-bun run build && bunx wrangler deploy --config wrangler.prod.jsonc
-```
+Production deploys run in GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`: E2E tests, checks, remote D1 migrations, then `wrangler deploy` with the production settings filled in from repository secrets. There is no local deploy command.
 
 ### 4. Set production Worker secrets
 

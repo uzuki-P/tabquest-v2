@@ -13,16 +13,6 @@ dev:
 build:
     bun run build
 
-# Deploy to Cloudflare Workers using wrangler.prod.jsonc (if present) or wrangler.jsonc.
-deploy: build
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -f wrangler.prod.jsonc ]]; then
-        exec bunx wrangler deploy --config wrangler.prod.jsonc
-    else
-        exec bunx wrangler deploy
-    fi
-
 # Run unit tests with Bun.
 test:
     bun test
@@ -57,6 +47,10 @@ db-generate:
 # Apply Drizzle SQL migrations to local Wrangler D1.
 db-migrate-local:
     CI=true bunx wrangler d1 migrations apply tabquest-db --local
+
+# Add mock players, bills, and payments to local D1 for manual testing (--reset removes them).
+db-seed-mock *args:
+    bun run scripts/seed-mock.ts {{args}}
 
 # Seed local Wrangler D1 from the legacy Turso SQLite snapshot and verify parity.
 db-seed-local:
