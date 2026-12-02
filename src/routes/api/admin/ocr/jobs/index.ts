@@ -19,6 +19,7 @@ export const Route = createFileRoute("/api/admin/ocr/jobs/")({
           const url = new URL(request.url)
           const width = Number(url.searchParams.get("width") ?? 0) || 0
           const height = Number(url.searchParams.get("height") ?? 0) || 0
+          const modelPreset = url.searchParams.get("model")?.trim() || undefined
 
           const extracted = await extractUploadedBytes(
             request,
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/api/admin/ocr/jobs/")({
             mediaType: validated.mediaType,
             width,
             height,
+            modelPreset,
           })
 
           return jsonNoStore(job, 202)

@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { findOcrModelPreset } from "@/lib/ocr-models"
 import { boxFromModelPixels } from "@/lib/redaction"
 import type { RedactionBox } from "@/lib/redaction"
 
@@ -173,15 +174,31 @@ export async function submitOcrJob(
     mediaType: string
     width: number
     height: number
+    modelPreset?: string
   },
   fetchImpl: typeof fetch = fetch
 ): Promise<{ jobId: string; status: string }> {
   const cfg = resolveOcrConfig(envConfig)
+  const preset = params.modelPreset
+    ? findOcrModelPreset(params.modelPreset)
+    : null
+  if (params.modelPreset && !preset) {
+    throw new ServiceError(
+      400,
+      "OCR_INVALID_MODEL",
+      `Unsupported OCR model preset: ${params.modelPreset}.`
+    )
+  }
+
+  const provider = preset ? preset.provider : cfg.provider
+  const model = preset ? preset.model : cfg.model
+  const reasoningEffort = preset ? preset.reasoningEffort : cfg.reasoningEffort
+
   const form = new FormData()
   form.append("instruction", buildOcrPrompt(params.width, params.height))
-  form.append("provider", cfg.provider)
-  if (cfg.model) form.append("model", cfg.model)
-  if (cfg.reasoningEffort) form.append("reasoning_effort", cfg.reasoningEffort)
+  form.append("provider", provider)
+  if (model) form.append("model", model)
+  if (reasoningEffort) form.append("reasoning_effort", reasoningEffort)
   const ext = params.mediaType === "image/webp" ? "webp" : "jpg"
   form.append(
     "image",

@@ -51,6 +51,12 @@ import {
   prepareReceiptForOcr,
   prepareReceiptForStorage,
 } from "@/lib/image-edits"
+import {
+  DEFAULT_OCR_MODEL_PRESET_ID,
+  OCR_MODEL_PRESETS,
+  findOcrModelPreset,
+} from "@/lib/ocr-models"
+import type { OcrModelPresetId } from "@/lib/ocr-models"
 import { todayJakarta } from "@/lib/time"
 import type { UpsertBillInput } from "@/server/services/bills"
 
@@ -310,6 +316,28 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
     "idle" | "queued" | "reading" | "done" | "error"
   >("idle")
   const [ocrMessage, setOcrMessage] = useState<string>("")
+  const [ocrModel, setOcrModel] = useState<OcrModelPresetId>(
+    DEFAULT_OCR_MODEL_PRESET_ID
+  )
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("tabquest:ocr-model")
+      const preset = findOcrModelPreset(saved)
+      if (preset) setOcrModel(preset.id)
+    } catch {
+      // Ignore storage access failures in private browsing contexts.
+    }
+  }, [])
+
+  const handleOcrModelChange = (nextModel: OcrModelPresetId) => {
+    setOcrModel(nextModel)
+    try {
+      window.localStorage.setItem("tabquest:ocr-model", nextModel)
+    } catch {
+      // Ignore storage access failures in private browsing contexts.
+    }
+  }
   const [sourceFile, setSourceFile] = useState<File | null>(null)
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null)
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(() =>
@@ -411,8 +439,12 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
       pushToast("Upload a receipt photo first.")
       return
     }
+    const selectedPreset =
+      findOcrModelPreset(ocrModel) ?? OCR_MODEL_PRESETS[0]
     setOcrStatus("queued")
-    setOcrMessage(`Preparing ${sourceFile.name} for OCR...`)
+    setOcrMessage(
+      `Preparing ${sourceFile.name} for OCR (${selectedPreset.label})...`
+    )
     try {
       const prepared = await prepareReceiptForOcr(
         sourceFile,
@@ -427,7 +459,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
       const form = new FormData()
       form.append("file", prepared, prepared.name)
       const submitRes = await fetch(
-        `/api/admin/ocr/jobs?width=${width}&height=${height}`,
+        `/api/admin/ocr/jobs?width=${width}&height=${height}&model=${encodeURIComponent(selectedPreset.id)}`,
         {
           method: "POST",
           credentials: "include",
@@ -448,7 +480,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
       }
 
       setOcrStatus("reading")
-      setOcrMessage("Reading receipt items via vision-api...")
+      setOcrMessage(`Reading receipt items via ${selectedPreset.label}...`)
       const jobId = submitJson.jobId
 
       // Poll every 2.5s up to 40 attempts (~100s)
@@ -1021,13 +1053,27 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
                           }}
                         />
                       </label>
+                      <SelectMenu
+                        ariaLabel="OCR model"
+                        prefix="Model:"
+                        minWidthClass="w-full sm:w-auto sm:min-w-[235px]"
+                        value={ocrModel}
+                        onChange={handleOcrModelChange}
+                        options={OCR_MODEL_PRESETS.map((preset) => ({
+                          value: preset.id,
+                          label: preset.label,
+                        }))}
+                      />
                       <button
                         type="button"
+                        disabled={ocrStatus === "queued" || ocrStatus === "reading"}
                         onClick={() => void runRealOcr()}
-                        className="rt2-focus rt2-btn-primary inline-flex min-h-[40px] items-center gap-1.5 rounded px-3.5 text-[14px] font-bold"
+                        className="rt2-focus rt2-btn-primary inline-flex min-h-[40px] items-center gap-1.5 rounded px-3.5 text-[14px] font-bold disabled:opacity-60"
                       >
                         <Sparkle size={16} weight="bold" />
-                        Parse with OCR
+                        {ocrStatus === "queued" || ocrStatus === "reading"
+                          ? "Parsing..."
+                          : "Parse with OCR"}
                       </button>
                       <button
                         type="button"

@@ -510,6 +510,75 @@ describe("Phase 4 D1 services", () => {
     expect(polled.receipt?.merchant).toBe("Kopi Tuku")
   })
 
+  it("forwards selected OCR model presets to vision-api and rejects unknown presets", async () => {
+    const envCfg = {
+      VISION_API_URL: "https://vision.example.com",
+      VISION_API_TOKEN: "secret-token",
+      VISION_API_PROVIDER: "zcode",
+      VISION_API_MODEL: "env-default",
+      VISION_API_REASONING_EFFORT: "low",
+    }
+
+    const cases = [
+      {
+        preset: "glm-5.3-flash-high",
+        provider: "zcode",
+        model: "GLM-5.3-Flash",
+        effort: "high",
+      },
+      {
+        preset: "sonnet-medium",
+        provider: "claude",
+        model: "sonnet",
+        effort: "medium",
+      },
+      {
+        preset: "gpt-6-luna-medium",
+        provider: "codex",
+        model: "gpt-6-luna",
+        effort: "medium",
+      },
+    ] as const
+
+    for (const c of cases) {
+      const capturedFields: Record<string, string> = {}
+      const fakeFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+        const form = init?.body as FormData
+        for (const [k, v] of form.entries()) {
+          if (typeof v === "string") capturedFields[k] = v
+        }
+        return Response.json({ id: `job-${c.preset}`, status: "queued" })
+      }) as unknown as typeof fetch
+
+      const job = await submitOcrJob(
+        envCfg,
+        {
+          bytes: new Uint8Array([0xff, 0xd8, 0xff]),
+          mediaType: "image/jpeg",
+          width: 600,
+          height: 800,
+          modelPreset: c.preset,
+        },
+        fakeFetch
+      )
+
+      expect(job.jobId).toBe(`job-${c.preset}`)
+      expect(capturedFields.provider).toBe(c.provider)
+      expect(capturedFields.model).toBe(c.model)
+      expect(capturedFields.reasoning_effort).toBe(c.effort)
+    }
+
+    await expect(
+      submitOcrJob(envCfg, {
+        bytes: new Uint8Array([0xff, 0xd8, 0xff]),
+        mediaType: "image/jpeg",
+        width: 600,
+        height: 800,
+        modelPreset: "not-a-real-preset",
+      })
+    ).rejects.toMatchObject({ status: 400, code: "OCR_INVALID_MODEL" })
+  })
+
   it("allows unlinked signed-in users to self-link to an active unlinked player while blocking hijacks and reserved emails", async () => {
     const { db } = createTestDb()
     const now = new Date("2026-11-26T10:00:00.000Z")
