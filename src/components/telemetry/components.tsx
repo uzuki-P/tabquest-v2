@@ -430,7 +430,13 @@ export function HpBarLegend({ className = "" }: { className?: string }) {
       className={`flex flex-wrap items-center gap-4 text-[14px] text-[var(--rt-muted)] ${className}`}
     >
       <span className="inline-flex items-center gap-1.5">
-        <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm bg-[var(--rt-chunk-paid)] text-white">
+        <span
+          className="inline-flex h-4 w-4 items-center justify-center rounded-sm border bg-[var(--rt-chunk-paid)]"
+          style={{
+            color: "var(--rt-chunk-paid-fg)",
+            borderColor: "var(--rt-chunk-paid-border)",
+          }}
+        >
           <Check size={11} weight="bold" />
         </span>
         Paid
@@ -483,13 +489,14 @@ export function HpBar({
   const navigate = useNavigate()
   const remaining = getBillRemainingAmount(bill)
   const total = bill.splits.reduce((s, x) => s + x.totalOwed, 0) || 1
+  // Pending claims still count as HP. Confirmed payments deplete the right edge.
   const orderedSplits = [...bill.splits].sort((a, b) => {
     const rank = (s: (typeof bill.splits)[number]) => {
-      if (s.status === "paid") return 0
+      if (s.status === "paid") return 3
       const player = players.find((p) => p.id === s.playerId)
-      if (player?.pendingClaim) return 1
-      if (s.playerId === youId) return 2
-      return 3
+      if (player?.pendingClaim) return 2
+      if (s.playerId === youId) return 1
+      return 0
     }
     return rank(a) - rank(b)
   })
@@ -560,7 +567,7 @@ export function HpBar({
           tall ? "h-11" : "h-8"
         }`}
       >
-        {orderedSplits.map((s) => {
+        {orderedSplits.map((s, idx) => {
           const player = players.find((p) => p.id === s.playerId)
           const chunkState =
             s.status === "paid"
@@ -572,11 +579,17 @@ export function HpBar({
           const isPreview = preview && isMine && chunkState === "unpaid"
           const widthPct = (s.totalOwed / total) * 100
           const isDimmed = activeTipId !== null && activeTipId !== s.playerId
+          const isFirst = idx === 0
+          const isLast = idx === orderedSplits.length - 1
           const bevelStyle =
-            widthPct >= 3
+            widthPct >= 3 && (isFirst || isLast)
               ? {
                   clipPath:
-                    "polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px))",
+                    isFirst && isLast
+                      ? "polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px))"
+                      : isFirst
+                        ? "polygon(0 0, 100% 0, 100% 100%, 5px 100%, 0 calc(100% - 5px))"
+                        : "polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%)",
                 }
               : undefined
 
@@ -598,11 +611,12 @@ export function HpBar({
                   return
                 }
                 void navigate({
-                  to: "/players/$playerId",
-                  params: { playerId: s.playerId },
+                  to: "/b/$publicId",
+                  params: { publicId: bill.publicId },
+                  search: { player: s.playerId },
                 })
               }}
-              aria-label={`${s.name}, owes ${formatRupiah(s.totalOwed)}, ${chunkState}. Open dossier`}
+              aria-label={`${s.name}, owes ${formatRupiah(s.totalOwed)}, ${chunkState}. Open bill detail`}
               style={{
                 width: `${widthPct}%`,
                 opacity: isDimmed ? 0.55 : 1,
@@ -627,7 +641,9 @@ export function HpBar({
                   <Warning
                     size={14}
                     weight="bold"
-                    className="relative z-10 hidden text-white @[26px]:inline-flex"
+                    className={`relative z-10 hidden text-white transition-opacity duration-150 @[26px]:inline-flex ${
+                      activeTipId === s.playerId ? "opacity-100" : "opacity-0"
+                    }`}
                   />
                 )}
                 {isPreview && (
@@ -660,7 +676,9 @@ export function HpBar({
                   <Clock
                     size={15}
                     weight="bold"
-                    className="hidden @[26px]:inline-flex"
+                    className={`hidden transition-opacity duration-150 @[26px]:inline-flex ${
+                      activeTipId === s.playerId ? "opacity-100" : "opacity-0"
+                    }`}
                   />
                 )}
               </div>
@@ -670,13 +688,17 @@ export function HpBar({
                 style={{
                   ...bevelStyle,
                   opacity: chunkState === "paid" ? 1 : 0,
+                  boxShadow: "inset 0 0 0 1px var(--rt-chunk-paid-border)",
+                  color: "var(--rt-chunk-paid-fg)",
                 }}
               >
                 {chunkState === "paid" && (
                   <Check
                     size={14}
                     weight="bold"
-                    className="hidden text-white @[26px]:inline-flex"
+                    className={`hidden transition-opacity duration-150 @[26px]:inline-flex ${
+                      activeTipId === s.playerId ? "opacity-100" : "opacity-0"
+                    }`}
                   />
                 )}
               </div>
@@ -778,7 +800,7 @@ export function HpBar({
                     </p>
                   )}
                   <p className="mt-1.5 border-t border-white/15 pt-1.5 text-[13px] text-[var(--rt-tip-muted)]">
-                    Click to open {s.name}’s dossier
+                    Click to view {s.name} in bill detail
                   </p>
                   </div>
                 </div>

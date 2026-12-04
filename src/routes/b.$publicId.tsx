@@ -40,6 +40,12 @@ import type { BillSummary } from "@/domain/types"
 import { useAppStore } from "@/lib/app-store"
 
 export const Route = createFileRoute("/b/$publicId")({
+  validateSearch: (search: Record<string, unknown>): { player?: string } => ({
+    player:
+      typeof search.player === "string" && search.player.trim().length > 0
+        ? search.player
+        : undefined,
+  }),
   component: BillDetailRoute,
 })
 
@@ -65,6 +71,8 @@ interface PublicBillDetailPayload {
 
 function BillDetailRoute() {
   const { publicId } = Route.useParams()
+  const { player: highlightedPlayerId } = Route.useSearch()
+  const highlightedCardRef = useRef<HTMLElement | null>(null)
   const {
     players,
     me,
@@ -122,6 +130,16 @@ function BillDetailRoute() {
     setLoading(true)
     void loadBill()
   }, [publicId])
+
+  useEffect(() => {
+    if (loading || !detail || !highlightedPlayerId) return
+    const frame = requestAnimationFrame(() => {
+      const el = highlightedCardRef.current
+      if (!el || typeof el.scrollIntoView !== "function") return
+      el.scrollIntoView({ behavior: "smooth", block: "center" })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [loading, detail, highlightedPlayerId])
 
   useEffect(() => {
     if (!receiptOpen) return
@@ -321,10 +339,13 @@ function BillDetailRoute() {
               s.paidAmount !== null ? Math.max(0, s.paidAmount - s.totalOwed) : 0
             const showYouBadge =
               selfPlayer !== null && s.playerId === selfPlayer.id
+            const isHighlighted = highlightedPlayerId === s.playerId
 
             return (
               <article
                 key={s.billPlayerId}
+                ref={isHighlighted ? highlightedCardRef : undefined}
+                data-highlighted={isHighlighted ? "true" : undefined}
                 className={`rounded border-2 bg-[var(--rt-surface)] p-4 ${
                   status === "unpaid"
                     ? "border-dashed border-[var(--rt-ui-border)]"
@@ -333,7 +354,7 @@ function BillDetailRoute() {
                   showYouBadge
                     ? "pl-5 shadow-[inset_4px_0_0_0_var(--rt-accent)]"
                     : ""
-                }`}
+                } ${isHighlighted ? "rt2-card-flash" : ""}`}
               >
                 <Link
                   to="/players/$playerId"

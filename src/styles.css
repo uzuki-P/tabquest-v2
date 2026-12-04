@@ -55,11 +55,13 @@
   --rt-tip-bg: #1F2329;
   --rt-tip-ink: #F7F4EC;
   --rt-tip-muted: #C5CCD6;
-  --rt-chunk-paid: #3A7D78;
+  --rt-chunk-paid: #162C2B;
+  --rt-chunk-paid-fg: #FFFFFF;
+  --rt-chunk-paid-border: transparent;
   --rt-chunk-unpaid: #C2410C;
   --rt-chunk-pending: #8A6500;
   --rt-chunk-pending-fg: #FFFFFF;
-  --rt-chunk-other: #4A515C;
+  --rt-chunk-other: #991B1B;
   --rt-grid-line: transparent;
 }
 
@@ -91,11 +93,13 @@ html[data-theme="dark"] {
   --rt-tip-bg: #0B0E12;
   --rt-tip-ink: #EEF2F6;
   --rt-tip-muted: #C5CCD6;
-  --rt-chunk-paid: #1F6E6A;
+  --rt-chunk-paid: #183236;
+  --rt-chunk-paid-fg: #FFFFFF;
+  --rt-chunk-paid-border: transparent;
   --rt-chunk-unpaid: #FF6B35;
   --rt-chunk-pending: #F5C32E;
   --rt-chunk-pending-fg: #12161B;
-  --rt-chunk-other: #6B7A8E;
+  --rt-chunk-other: #C23B3B;
   --rt-grid-line: rgba(34, 195, 184, 0.05);
 }
 
@@ -122,6 +126,28 @@ html[data-theme="dark"] {
 
 .font-arcade-mono {
   font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@keyframes rt2-card-flash {
+  0% {
+    background-color: var(--rt-surface);
+  }
+  25% {
+    background-color: var(--rt-accent-soft);
+  }
+  50% {
+    background-color: var(--rt-surface);
+  }
+  75% {
+    background-color: var(--rt-accent-soft);
+  }
+  100% {
+    background-color: var(--rt-surface);
+  }
+}
+
+.rt2-card-flash {
+  animation: rt2-card-flash 1s ease-in-out 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
