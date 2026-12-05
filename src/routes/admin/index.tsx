@@ -13,6 +13,7 @@ import { Link, createFileRoute } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { AdminShell } from "@/components/admin/AdminShell"
+import { CollectAllButton } from "@/components/admin/CollectAllButton"
 import { SegmentedTabs, fmtDate } from "@/components/telemetry/components"
 import {
   Dialog,
@@ -86,22 +87,25 @@ function AdminBillsPage() {
       title="Admin Bills"
       subtitle="Create group-order bills, publish drafts, and reconcile incoming transfers."
       action={
-        <Link
-          to="/admin/bills/new"
-          className="rt2-focus rt2-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded px-4 text-[15px] font-bold"
-        >
-          <Plus size={18} weight="bold" />
-          New bill
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/bills/new"
+            className="rt2-focus rt2-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded px-3 text-[15px] font-bold whitespace-nowrap sm:px-4"
+          >
+            <Plus size={18} weight="bold" />
+            New bill
+          </Link>
+          <CollectAllButton className="inline-flex sm:hidden" />
+        </div>
       }
     >
       {/* KPI Strip */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded border-2 border-[var(--rt-border)] bg-[var(--rt-surface)] p-4">
           <p className="text-[14px] font-bold text-[var(--rt-muted)]">
             Open balance
           </p>
-          <p className="tnum mt-1 font-arcade-mono text-2xl font-bold text-[var(--rt-accent-ink)]">
+          <p className="tnum mt-1 font-arcade-mono text-xl font-bold sm:text-2xl text-[var(--rt-accent-ink)]">
             {formatRupiah(totalOutstanding)}
           </p>
           <p className="mt-1 text-[14px] text-[var(--rt-muted)]">
@@ -117,7 +121,7 @@ function AdminBillsPage() {
           <p className="text-[14px] font-bold text-[var(--rt-muted)]">
             Pending claims
           </p>
-          <p className="tnum mt-1 font-arcade-mono text-2xl font-bold text-[var(--rt-amber-ink)]">
+          <p className="tnum mt-1 font-arcade-mono text-xl font-bold sm:text-2xl text-[var(--rt-amber-ink)]">
             {pendingClaims.length} waiting
           </p>
           <p className="mt-1 text-[14px] font-semibold text-[var(--rt-accent-ink)]">
@@ -129,7 +133,7 @@ function AdminBillsPage() {
           <p className="text-[14px] font-bold text-[var(--rt-muted)]">
             Active bills
           </p>
-          <p className="tnum mt-1 font-arcade-mono text-2xl font-bold">
+          <p className="tnum mt-1 font-arcade-mono text-xl font-bold sm:text-2xl">
             {unpaidActiveCount} open
           </p>
           <p className="mt-1 text-[14px] text-[var(--rt-muted)]">
@@ -141,7 +145,7 @@ function AdminBillsPage() {
           <p className="text-[14px] font-bold text-[var(--rt-muted)]">
             Saved drafts
           </p>
-          <p className="tnum mt-1 font-arcade-mono text-2xl font-bold text-[var(--rt-teal-ink)]">
+          <p className="tnum mt-1 font-arcade-mono text-xl font-bold sm:text-2xl text-[var(--rt-teal-ink)]">
             {draftBills.length} ready
           </p>
           <p className="mt-1 text-[14px] text-[var(--rt-muted)]">

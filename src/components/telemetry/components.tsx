@@ -258,7 +258,7 @@ export function TierPill({
 }) {
   const cls =
     tier === "Final Boss"
-      ? "border-[var(--rt-accent)] bg-[var(--rt-accent-soft)] text-[var(--rt-accent-ink)]"
+      ? "border-[var(--rt-accent)] bg-[var(--rt-accent)] text-[var(--rt-accent-fg)]"
       : tier === "Miniboss"
         ? "border-[var(--rt-amber)] bg-[var(--rt-amber-soft)] text-[var(--rt-amber-ink)]"
         : tier === "Regular"
@@ -997,16 +997,17 @@ export function PayAllCard({
           </p>
 
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleCopy(owed)}
-                  className={`rt2-focus rt2-btn-secondary relative flex min-h-[48px] items-center justify-center gap-1.5 rounded px-3 font-arcade-mono text-[15px] font-bold ${
+                  title={`Amount: ${formatRupiah(owed)}`}
+                  className={`rt2-focus rt2-btn-secondary relative flex min-h-[48px] flex-auto whitespace-nowrap items-center justify-center gap-1.5 rounded px-3 font-arcade-mono text-[15px] font-bold ${
                     copiedDigits ? "rt2-pop border-[var(--rt-teal)] text-[var(--rt-teal-ink)]" : ""
                   }`}
                 >
                   {copiedDigits ? <Check size={16} weight="bold" /> : <Copy size={16} />}
-                  {copiedDigits ? "Copied" : `Copy ${owed}`}
+                  {copiedDigits ? "Copied" : "Copy amount"}
                 </button>
                 <button
                   type="button"
@@ -1015,7 +1016,7 @@ export function PayAllCard({
                   onMouseLeave={() => onPreviewChange(false)}
                   onFocus={() => !claim && onPreviewChange(true)}
                   onBlur={() => onPreviewChange(false)}
-                  className={`rt2-focus min-h-[48px] rounded px-3 text-[15px] font-bold ${
+                  className={`rt2-focus min-h-[48px] flex-auto whitespace-nowrap rounded px-3 text-[15px] font-bold ${
                     claim ? "rt2-btn-secondary" : "rt2-btn-primary"
                   }`}
                 >
@@ -1035,7 +1036,7 @@ export function PayAllCard({
                 {targets.currentRank === 1 || targets.toFirst === null ? (
                   "You hold #1 on the Tip Rank"
                 ) : (
-                  <span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     Tip{" "}
                     <span className="tnum font-arcade-mono font-bold text-[var(--rt-ink)]">
                       +{formatRupiah(targets.toFirst)}
@@ -1406,7 +1407,7 @@ export function MonthStepper({
     <div
       role="group"
       aria-label="Month selector"
-      className={`inline-flex h-10 shrink-0 items-center overflow-hidden rounded border-2 bg-[var(--rt-surface)] transition-colors ${
+      className={`inline-flex h-12 max-w-full shrink-0 items-center overflow-hidden rounded border-2 bg-[var(--rt-surface)] transition-colors ${
         isPast ? "border-[var(--rt-accent)]" : "border-[var(--rt-ui-border)]"
       }`}
     >
@@ -1414,7 +1415,7 @@ export function MonthStepper({
         type="button"
         aria-label="Previous month"
         onClick={() => onChange(shiftMonthKey(monthKey, -1))}
-        className="rt2-focus flex h-full w-9 cursor-pointer items-center justify-center border-r border-[var(--rt-border-soft)] text-[var(--rt-ink)] transition-colors hover:bg-[var(--rt-bg)]"
+        className="rt2-focus flex h-full w-11 shrink-0 cursor-pointer items-center justify-center border-r border-[var(--rt-border-soft)] text-[var(--rt-ink)] transition-colors hover:bg-[var(--rt-bg)]"
       >
         <CaretLeft size={14} weight="bold" />
       </button>
@@ -1425,7 +1426,7 @@ export function MonthStepper({
           onClick={() => onChange(latestMonthKey)}
           title="Back to latest month"
           aria-label={`${monthLabel}, click to return to latest month`}
-          className="rt2-focus group relative flex h-full w-[160px] cursor-pointer items-center justify-center gap-1.5 px-2.5 font-arcade-mono text-[13px] font-bold text-[var(--rt-accent-ink)] transition-colors hover:bg-[var(--rt-accent)] hover:text-[var(--rt-accent-fg)] focus-visible:bg-[var(--rt-accent)] focus-visible:text-[var(--rt-accent-fg)]"
+          className="rt2-focus group relative flex h-full w-[160px] min-w-0 cursor-pointer items-center justify-center gap-1.5 px-2.5 font-arcade-mono text-[13px] font-bold text-[var(--rt-accent-ink)] transition-colors hover:bg-[var(--rt-accent)] hover:text-[var(--rt-accent-fg)] focus-visible:bg-[var(--rt-accent)] focus-visible:text-[var(--rt-accent-fg)]"
         >
           <span className="inline-flex items-center gap-1.5 transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0">
             <CalendarBlank size={14} weight="bold" />
@@ -1439,7 +1440,7 @@ export function MonthStepper({
           </span>
         </button>
       ) : (
-        <span className="flex h-full w-[160px] items-center justify-center gap-1.5 px-2.5 font-arcade-mono text-[13px] font-bold text-[var(--rt-ink)]">
+        <span className="flex h-full w-[160px] min-w-0 items-center justify-center gap-1.5 px-2.5 font-arcade-mono text-[13px] font-bold text-[var(--rt-ink)]">
           <CalendarBlank
             size={14}
             weight="bold"
@@ -1458,7 +1459,7 @@ export function MonthStepper({
           const next = shiftMonthKey(monthKey, 1)
           onChange(next > latestMonthKey ? latestMonthKey : next)
         }}
-        className="rt2-focus flex h-full w-9 cursor-pointer items-center justify-center border-l border-[var(--rt-border-soft)] text-[var(--rt-ink)] transition-colors hover:bg-[var(--rt-bg)] disabled:cursor-not-allowed disabled:opacity-35"
+        className="rt2-focus flex h-full w-11 shrink-0 cursor-pointer items-center justify-center border-l border-[var(--rt-border-soft)] text-[var(--rt-ink)] transition-colors hover:bg-[var(--rt-bg)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <CaretRight size={14} weight="bold" />
       </button>
@@ -1552,89 +1553,88 @@ export function AppHeader({
     ? (players.find((p) => p.id === me.linkedPlayerId) ?? null)
     : null
 
+  const accountName = linkedPlayer?.name || me.user?.name || me.user?.email
+  const themeLabel =
+    themePref === "system"
+      ? "Auto"
+      : themePref[0].toUpperCase() + themePref.slice(1)
+
   return (
     <header className="sticky top-0 z-30 border-b-2 border-[var(--rt-border)] bg-[var(--rt-topbar-bg)] text-[var(--rt-topbar-ink)]">
-      <div className="mx-auto flex min-h-[58px] max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-1.5">
-        {/* Left: Brand + Primary Nav (Home, Bills, Ranks, Admin when admin) */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
+      <div className="mx-auto grid min-h-[58px] max-w-[1200px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-1.5 md:grid-cols-[minmax(0,max-content)_auto_minmax(max-content,1fr)] md:gap-x-4">
+        <Link
+          to="/"
+          className="rt2-focus inline-flex min-w-0 cursor-pointer items-center gap-2 hover:opacity-90 sm:gap-2.5"
+        >
+          <img
+            src={branding.iconUrl}
+            alt=""
+            width={32}
+            height={32}
+            className="h-7 w-7 shrink-0 rounded-sm object-cover shadow-xs sm:h-8 sm:w-8"
+          />
+          <span className="rt2-display truncate text-2xl leading-none font-extrabold tracking-wide sm:text-3xl">
+            {branding.appName}
+          </span>
+        </Link>
+        <nav aria-label="Primary" className="col-span-2 row-start-2 flex items-center gap-0.5 md:col-span-1 md:col-start-2 md:row-start-1 md:gap-1">
           <Link
             to="/"
-            className="rt2-focus inline-flex shrink-0 cursor-pointer items-center gap-2 hover:opacity-90 sm:gap-2.5"
+            className={`rt2-focus inline-flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer items-center justify-center rounded-t px-1 text-[14px] font-bold transition hover:bg-white/12 hover:text-white md:min-h-[40px] md:flex-none md:px-3 md:text-[15px] ${
+              isHome
+                ? "border-b-2 border-[var(--rt-accent)] text-white"
+                : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
+            }`}
           >
-            <img
-              src={branding.iconUrl}
-              alt={`${branding.appName} icon`}
-              width={32}
-              height={32}
-              className="h-7 w-7 rounded-sm object-cover shadow-xs sm:h-8 sm:w-8"
-            />
-            <span className="rt2-display text-2xl leading-none font-extrabold tracking-wide sm:text-3xl">
-              {branding.appName}
-            </span>
+            Home
           </Link>
-          <nav aria-label="Primary" className="flex items-center gap-0.5 sm:gap-1">
+          <Link
+            to="/bills"
+            className={`rt2-focus inline-flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer items-center justify-center rounded-t px-1 text-[14px] font-bold transition hover:bg-white/12 hover:text-white md:min-h-[40px] md:flex-none md:px-3 md:text-[15px] ${
+              isBills
+                ? "border-b-2 border-[var(--rt-accent)] text-white"
+                : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
+            }`}
+          >
+            Bills
+          </Link>
+          <Link
+            to="/ranks"
+            className={`rt2-focus inline-flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer items-center justify-center rounded-t px-1 text-[14px] font-bold transition hover:bg-white/12 hover:text-white md:min-h-[40px] md:flex-none md:px-3 md:text-[15px] ${
+              isRanks
+                ? "border-b-2 border-[var(--rt-accent)] text-white"
+                : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
+            }`}
+          >
+            Ranks
+          </Link>
+          {role === "admin" && (
             <Link
-              to="/"
-              className={`rt2-focus inline-flex min-h-[38px] cursor-pointer items-center rounded-t px-2.5 text-[14px] font-bold transition hover:bg-white/12 hover:text-white sm:min-h-[40px] sm:px-3 sm:text-[15px] ${
-                isHome
+              to="/admin"
+              className={`rt2-focus inline-flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer items-center justify-center rounded-t px-1 text-[14px] font-bold transition hover:bg-white/12 hover:text-white md:min-h-[40px] md:flex-none md:px-3 md:text-[15px] ${
+                isAdminRoute
                   ? "border-b-2 border-[var(--rt-accent)] text-white"
                   : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
               }`}
             >
-              Home
+              Admin
             </Link>
-            <Link
-              to="/bills"
-              className={`rt2-focus inline-flex min-h-[38px] cursor-pointer items-center rounded-t px-2.5 text-[14px] font-bold transition hover:bg-white/12 hover:text-white sm:min-h-[40px] sm:px-3 sm:text-[15px] ${
-                isBills
-                  ? "border-b-2 border-[var(--rt-accent)] text-white"
-                  : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
-              }`}
-            >
-              Bills
-            </Link>
-            <Link
-              to="/ranks"
-              className={`rt2-focus inline-flex min-h-[38px] cursor-pointer items-center rounded-t px-2.5 text-[14px] font-bold transition hover:bg-white/12 hover:text-white sm:min-h-[40px] sm:px-3 sm:text-[15px] ${
-                isRanks
-                  ? "border-b-2 border-[var(--rt-accent)] text-white"
-                  : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
-              }`}
-            >
-              Ranks
-            </Link>
-            {role === "admin" && (
-              <Link
-                to="/admin"
-                className={`rt2-focus inline-flex min-h-[38px] cursor-pointer items-center rounded-t px-2.5 text-[14px] font-bold transition hover:bg-white/12 hover:text-white sm:min-h-[40px] sm:px-3 sm:text-[15px] ${
-                  isAdminRoute
-                    ? "border-b-2 border-[var(--rt-accent)] text-white"
-                    : "border-b-2 border-transparent text-[var(--rt-topbar-muted)]"
-                }`}
-              >
-                Admin
-              </Link>
-            )}
-          </nav>
-        </div>
+          )}
+        </nav>
 
         {/* Right: Theme Popover + Auth Account */}
-        <div className="relative flex flex-wrap items-center gap-2">
+        <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
           {/* Theme Popover: Auto / Light / Dark */}
           <Popover open={themeMenuOpen} onOpenChange={setThemeMenuOpen}>
             <PopoverTrigger
-              aria-label="Appearance theme"
-              className="rt2-focus inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded border border-white/25 bg-white/8 px-2.5 text-[14px] font-bold hover:bg-white/15"
+              aria-label={`Appearance theme: ${themeLabel}`}
+              className="rt2-focus inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded border border-white/25 bg-white/8 px-2.5 text-[14px] font-bold hover:bg-white/15 md:min-h-[40px]"
             >
               {themePref === "system" && <Monitor size={17} weight="bold" />}
               {themePref === "light" && <Sun size={17} weight="bold" />}
               {themePref === "dark" && <Moon size={17} weight="bold" />}
-              <span className="hidden sm:inline">
-                {themePref === "system"
-                  ? "Auto"
-                  : themePref[0].toUpperCase() + themePref.slice(1)}
-              </span>
-              <CaretDown size={13} weight="bold" />
+              <span className="hidden md:inline">{themeLabel}</span>
+              <CaretDown size={13} weight="bold" className="hidden md:block" />
             </PopoverTrigger>
             <PopoverContent align="end" className="w-44 p-1.5">
               {(
@@ -1677,28 +1677,31 @@ export function AppHeader({
               type="button"
               disabled={authPending || signingIn}
               onClick={onSignIn}
-              className="rt2-focus inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded border border-white/25 bg-white/10 px-3 text-[14px] font-bold hover:bg-white/18 disabled:opacity-60"
+              className="rt2-focus inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded border border-white/25 bg-white/10 px-3 text-[14px] font-bold hover:bg-white/18 disabled:opacity-60 md:min-h-[40px]"
             >
               <SignIn size={16} weight="bold" />
               <span>{authPending || signingIn ? "Signing in..." : "Sign in"}</span>
             </button>
           ) : (
             <Popover open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
-              <PopoverTrigger className="rt2-focus inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded border border-white/25 bg-white/8 px-2.5 text-[14px] font-bold hover:bg-white/15">
+              <PopoverTrigger
+                className="rt2-focus inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded border border-white/25 bg-white/8 px-2.5 text-[14px] font-bold hover:bg-white/15 md:min-h-[40px]"
+              >
+                <span className="sr-only">Account:</span>
                 {linkedPlayer ? (
                   <PlayerAvatar player={linkedPlayer} size="sm" />
                 ) : (
                   <UserCircle size={17} weight="bold" />
                 )}
-                <span className="max-w-[110px] truncate">
-                  {linkedPlayer?.name || me.user?.name || me.user?.email}
+                <span className="max-w-[110px] truncate max-md:sr-only">
+                  {accountName || "Signed in"}
                 </span>
                 {me.isAdmin && (
-                  <span className="rounded bg-[var(--rt-accent)] px-1.5 py-0.5 font-arcade-mono text-[11px] font-bold text-[var(--rt-accent-fg)]">
+                  <span className="hidden rounded bg-[var(--rt-accent)] px-1.5 py-0.5 font-arcade-mono text-[11px] font-bold text-[var(--rt-accent-fg)] md:inline">
                     Admin
                   </span>
                 )}
-                <CaretDown size={13} weight="bold" />
+                <CaretDown size={13} weight="bold" className="hidden md:block" />
               </PopoverTrigger>
               <PopoverContent align="end" className="w-72 p-2.5">
                 <div className="border-b border-[var(--rt-border-soft)] px-1.5 pb-2.5">

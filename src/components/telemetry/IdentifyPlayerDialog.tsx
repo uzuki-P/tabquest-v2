@@ -133,8 +133,8 @@ export function IdentifyPlayerDialog() {
         }
       }}
     >
-      <DialogContent className="max-h-[92dvh] gap-4 overflow-y-auto p-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-lg">
-        <div className="flex items-start justify-between gap-3">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-3 p-4 sm:max-w-lg sm:gap-4 sm:p-5">
+        <div className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle className="rt2-display text-2xl font-extrabold sm:text-3xl">
@@ -146,7 +146,7 @@ export function IdentifyPlayerDialog() {
                 </span>
               )}
             </div>
-            <DialogDescription className="mt-1 text-[14px] text-[var(--rt-muted)]">
+            <DialogDescription className="mt-1 text-[14px] text-[var(--rt-muted)] [overflow-wrap:anywhere]">
               Signed in as{" "}
               <span className="font-arcade-mono font-semibold text-[var(--rt-ink)]">
                 {accountEmail}
@@ -167,7 +167,7 @@ export function IdentifyPlayerDialog() {
         </div>
 
         {unlinkedPlayers.length > 6 && (
-          <div className="relative">
+          <div className="relative shrink-0">
             <MagnifyingGlass
               size={16}
               weight="bold"
@@ -197,14 +197,14 @@ export function IdentifyPlayerDialog() {
         ) : filteredPlayers.length === 0 ? (
           <div className="rounded border-2 border-dashed border-[var(--rt-ui-border)] bg-[var(--rt-surface-alt)] p-5 text-center">
             <p className="text-[14px] font-semibold text-[var(--rt-muted)]">
-              No unlinked player matches &ldquo;{query.trim()}&rdquo;.
+              No unlinked player matches &ldquo;<span className="[overflow-wrap:anywhere]">{query.trim()}</span>&rdquo;.
             </p>
           </div>
         ) : (
           <ScrollFade
             role="radiogroup"
             aria-label="Select your player profile"
-            className="grid max-h-[42dvh] grid-cols-1 gap-2 p-0.5 sm:grid-cols-2"
+            className="grid min-h-0 max-h-[42dvh] grid-cols-1 gap-2 p-0.5 sm:grid-cols-2"
           >
             {filteredPlayers.map((p) => {
               const selected = p.id === selectedId
@@ -282,12 +282,12 @@ export function IdentifyPlayerDialog() {
           </p>
         )}
 
-        <div className="flex flex-col-reverse gap-2 border-t border-[var(--rt-border-soft)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--rt-border-soft)] pt-3">
           <button
             type="button"
             disabled={submitting}
             onClick={dismissIdentifyModal}
-            className="rt2-focus rt2-btn-secondary inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded px-4 text-[14px] font-bold disabled:opacity-60"
+            className="rt2-focus rt2-btn-secondary inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded px-2 sm:px-4 text-[14px] font-bold disabled:opacity-60"
           >
             Not on the list / Skip
           </button>
@@ -296,14 +296,16 @@ export function IdentifyPlayerDialog() {
               type="button"
               disabled={!selectedPlayer || submitting}
               onClick={() => void handleConfirm()}
-              className="rt2-focus rt2-btn-primary inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded px-4 text-[14px] font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              className="rt2-focus rt2-btn-primary inline-flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded px-2 sm:px-4 text-[14px] font-bold disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <UserCheck size={16} weight="bold" />
-              {submitting
-                ? "Linking..."
-                : selectedPlayer
-                  ? `Confirm: I'm ${selectedPlayer.name}`
-                  : "Select your name"}
+              <UserCheck size={16} weight="bold" className="shrink-0" />
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                {submitting
+                  ? "Linking..."
+                  : selectedPlayer
+                    ? `Confirm: I'm ${selectedPlayer.name}`
+                    : "Select your name"}
+              </span>
             </button>
           )}
         </div>

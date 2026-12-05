@@ -114,6 +114,24 @@ function AllRanksRoute() {
     (p) => p.ordersCount > 0 || p.monthlySpend > 0
   )
 
+  const showArchivedEmpty =
+    scope === "monthly" && !hasMonthlyActivity && selectedMonth !== latestMonth
+  const sortMenu = (
+    <SelectMenu
+      ariaLabel="Sort players"
+      prefix="Sort:"
+      minWidthClass="min-w-28 max-md:h-11 md:min-w-[150px]"
+      value={sortBy}
+      onChange={setSortBy}
+      options={[
+        { value: "rank", label: "Rank" },
+        { value: "name", label: "Name" },
+        { value: "spend", label: "Spend" },
+        { value: "tips", label: "Tips" },
+      ]}
+    />
+  )
+
   return (
     <div className="space-y-6">
       {/* Header Row: Title + Inline Scope (Monthly | All time) + Month Switcher + Search */}
@@ -144,33 +162,36 @@ function AllRanksRoute() {
           <StandingShiftButton />
         </div>
 
-        <div className="rt2-search-box relative flex h-11 w-full max-w-xs items-center rounded border-2 border-[var(--rt-ui-border)] bg-[var(--rt-surface-alt)]">
-          <MagnifyingGlass
-            size={18}
-            className="rt2-search-icon ml-3 shrink-0 text-[var(--rt-muted)]"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search player name"
-            aria-label="Search players"
-            className="h-full w-full bg-transparent px-2.5 text-[15px] text-[var(--rt-ink)] focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setQuery("")}
-              className="rt2-focus flex h-10 w-10 cursor-pointer items-center justify-center text-[var(--rt-muted)] hover:text-[var(--rt-ink)]"
-            >
-              <X size={16} weight="bold" />
-            </button>
-          )}
+        <div className="flex w-full items-center gap-2 md:max-w-xs">
+          <div className="rt2-search-box relative flex h-11 min-w-0 flex-1 items-center rounded border-2 border-[var(--rt-ui-border)] bg-[var(--rt-surface-alt)]">
+            <MagnifyingGlass
+              size={18}
+              className="rt2-search-icon ml-3 shrink-0 text-[var(--rt-muted)]"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search player name"
+              aria-label="Search players"
+              className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[15px] text-[var(--rt-ink)] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+                className="rt2-focus flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-[var(--rt-muted)] hover:text-[var(--rt-ink)]"
+              >
+                <X size={16} weight="bold" />
+              </button>
+            )}
+          </div>
+          {!showArchivedEmpty && <div className="shrink-0 md:hidden">{sortMenu}</div>}
         </div>
       </div>
 
-      {scope === "monthly" && !hasMonthlyActivity && selectedMonth !== latestMonth ? (
+      {showArchivedEmpty ? (
         <section className="rounded border-2 border-[var(--rt-border)] bg-[var(--rt-surface)] p-10 text-center">
           <h2 className="rt2-display text-4xl font-extrabold">
             No rankings archived for {monthLabel}
@@ -218,24 +239,13 @@ function AllRanksRoute() {
               ))}
             </div>
 
-            <SelectMenu
-              ariaLabel="Sort players"
-              prefix="Sort:"
-              value={sortBy}
-              onChange={setSortBy}
-              options={[
-                { value: "rank", label: "Rank" },
-                { value: "name", label: "Name" },
-                { value: "spend", label: "Spend" },
-                { value: "tips", label: "Tips" },
-              ]}
-            />
+            <div className="hidden md:block">{sortMenu}</div>
           </div>
 
           {shownSpenders.length === 0 && shownTippers.length === 0 ? (
             <div className="rounded border-2 border-[var(--rt-border)] bg-[var(--rt-surface)] p-8 text-center">
               <p className="text-[16px] font-bold">
-                No pilots match "{query || tierFilter}".
+                No pilots match "<span className="[overflow-wrap:anywhere]">{query || tierFilter}</span>".
               </p>
               <button
                 type="button"

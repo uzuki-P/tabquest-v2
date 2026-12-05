@@ -78,7 +78,7 @@ test.describe("home", () => {
     await waitForLoaded(page)
     const owed = DOSSIER_PLAYER.unpaidBills.reduce((s, b) => s + b.amount, 0)
 
-    await page.getByRole("button", { name: `Copy ${owed}` }).click()
+    await page.getByRole("button", { name: "Copy amount" }).click()
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(String(owed))
 

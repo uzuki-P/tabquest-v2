@@ -1,11 +1,8 @@
 import {
-  Clock,
   GearSix,
   Receipt,
   ShieldCheck,
   Users,
-  Wallet,
-  WarningCircle,
 } from "@phosphor-icons/react"
 import {
   Link,
@@ -15,6 +12,7 @@ import {
 } from "@tanstack/react-router"
 import { useLayoutEffect, useRef, useState } from "react"
 
+import { CollectAllButton } from "@/components/admin/CollectAllButton"
 import { PageLoading } from "@/components/telemetry/components"
 import { useAppStore } from "@/lib/app-store"
 
@@ -66,8 +64,6 @@ function AdminLayoutRoute() {
     signingIn,
     authLoading,
     handleSignIn,
-    players,
-    setDrawerOpen,
   } = useAppStore()
 
   const activeIdx = getTabIndex(pathname)
@@ -104,11 +100,6 @@ function AdminLayoutRoute() {
     ro.observe(nav)
     return () => ro.disconnect()
   }, [activeIdx, role])
-
-  const unpaidCount = players.filter((p) => p.unpaidBills.length > 0).length
-  const pendingCount = players.filter(
-    (p) => p.unpaidBills.length > 0 && p.pendingClaim !== null
-  ).length
 
   if (authLoading) {
     return <PageLoading label="Checking admin session..." />
@@ -194,30 +185,9 @@ function AdminLayoutRoute() {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          className="rt2-focus rt2-btn-secondary inline-flex min-h-[42px] items-center gap-2 rounded px-3.5 text-[14px] font-bold"
-        >
-          <Wallet size={16} weight="bold" />
-          Collect all
-          <span
-            title={`${unpaidCount} unpaid`}
-            aria-label={`${unpaidCount} unpaid`}
-            className="tnum inline-flex items-center gap-1 text-[14px] leading-none font-bold"
-          >
-            <WarningCircle size={16} weight="bold" />
-            {unpaidCount}
-          </span>
-          <span
-            title={`${pendingCount} pending`}
-            aria-label={`${pendingCount} pending`}
-            className="tnum inline-flex items-center gap-1 text-[14px] leading-none font-bold"
-          >
-            <Clock size={16} weight="bold" />
-            {pendingCount}
-          </span>
-        </button>
+        <CollectAllButton
+          className={pathname === "/admin" || pathname === "/admin/" ? "hidden sm:inline-flex" : "inline-flex"}
+        />
       </div>
 
       {isNavigatingTab ? (

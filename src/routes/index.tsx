@@ -89,7 +89,7 @@ function HomePage() {
         className="rounded border-2 border-[var(--rt-ui-border)] bg-[var(--rt-surface)]"
       >
         {/* Integrated card header */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-[2px] border-b border-[var(--rt-border-soft)] bg-[var(--rt-surface-alt)]/55 px-3.5 py-2.5 sm:px-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-t-[2px] border-b border-[var(--rt-border-soft)] bg-[var(--rt-surface-alt)]/55 px-3.5 py-2.5 sm:grid-cols-[minmax(max-content,1fr)_auto_minmax(0,max-content)] sm:px-4">
           {openDebtors.length > 0 ? (
             <div className="flex items-baseline gap-2.5 font-arcade-mono">
               <span className="font-ui-sans text-[14px] font-semibold text-[var(--rt-muted)]">
@@ -106,24 +106,20 @@ function HomePage() {
             </span>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {isPeeking && (
             <button
               type="button"
               onClick={() => {
                 if (me.linkedPlayerId) setActivePlayerId(me.linkedPlayerId)
               }}
-              aria-hidden={!isPeeking}
-              tabIndex={isPeeking ? 0 : -1}
-              className={`rt2-focus inline-flex min-h-[30px] items-center gap-1 rounded border border-[var(--rt-accent)] bg-[var(--rt-accent-soft)] px-2.5 font-arcade-mono text-[11px] font-bold text-[var(--rt-accent-ink)] transition-[opacity,background-color,color] duration-150 hover:bg-[var(--rt-accent)] hover:text-[var(--rt-accent-fg)] ${
-                isPeeking
-                  ? "cursor-pointer opacity-100"
-                  : "pointer-events-none invisible opacity-0"
-              }`}
+              className="rt2-focus col-start-2 inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded border border-[var(--rt-accent)] bg-[var(--rt-accent-soft)] px-2.5 font-arcade-mono text-[11px] font-bold text-[var(--rt-accent-ink)] transition-[opacity,background-color,color] duration-150 whitespace-nowrap hover:bg-[var(--rt-accent)] hover:text-[var(--rt-accent-fg)] sm:min-h-[30px]"
             >
               <ArrowCounterClockwise size={12} weight="bold" />
               Back to me
             </button>
+          )}
 
+          <div className="col-span-2 row-start-2 flex min-w-0 items-center justify-between gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:justify-end sm:gap-3">
             {clearPlayers.length > 0 && (
               <button
                 type="button"
@@ -134,7 +130,7 @@ function HomePage() {
                     ? "Show avatars only for settled players"
                     : "Show names for all settled players"
                 }
-                className="rt2-focus inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded border border-transparent px-2 font-arcade-mono text-[12px] font-bold text-[var(--rt-muted)] transition-colors hover:border-[var(--rt-ui-border)] hover:bg-[var(--rt-surface-alt)] hover:text-[var(--rt-accent-ink)]"
+                className="rt2-focus inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded border border-transparent px-2 font-arcade-mono text-[12px] font-bold text-[var(--rt-muted)] transition-colors hover:border-[var(--rt-ui-border)] hover:bg-[var(--rt-surface-alt)] hover:text-[var(--rt-accent-ink)] sm:min-h-[30px]"
               >
                 <UsersThree size={15} weight="bold" />
                 <span>{expandedRoster ? "Hide names" : "Show names"}</span>
@@ -145,17 +141,18 @@ function HomePage() {
               <>
                 <span
                   aria-hidden="true"
-                  className="hidden h-4 w-px bg-[var(--rt-border-soft)] sm:inline-block"
+                  className="hidden h-4 w-px shrink-0 bg-[var(--rt-border-soft)] sm:inline-block"
                 />
                 <Link
                   to="/players/$playerId"
                   params={{ playerId: you.id }}
-                  aria-label={`${you.name}’s dossier`}
-                  className="rt2-focus inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 text-[14px] font-bold text-[var(--rt-accent-ink)] hover:underline"
+                  className="rt2-focus ml-auto inline-flex min-h-[44px] min-w-0 cursor-pointer items-center gap-1.5 text-[14px] font-bold text-[var(--rt-accent-ink)] hover:underline sm:min-h-[32px]"
                 >
-                  <PlayerAvatar player={you} size="sm" />
-                  <span>{you.name}’s dossier</span>
-                  <ArrowRight size={14} weight="bold" />
+                  <span aria-hidden="true" className="shrink-0">
+                    <PlayerAvatar player={you} size="sm" />
+                  </span>
+                  <span className="truncate">{you.name}’s dossier</span>
+                  <ArrowRight size={14} weight="bold" className="shrink-0" />
                 </Link>
               </>
             )}
@@ -176,17 +173,17 @@ function HomePage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setActivePlayerId(p.id)}
-                    className={`rt2-focus inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1.5 transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
+                    className={`rt2-focus inline-flex min-h-[40px] max-w-full cursor-pointer items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1.5 transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                       active
                         ? "border-[var(--rt-accent)] bg-[var(--rt-accent)] text-[var(--rt-accent-fg)]"
                         : "border-[var(--rt-ui-border)] bg-[var(--rt-surface-alt)] text-[var(--rt-ink)] hover:border-[var(--rt-border)]"
                     }`}
                   >
                     <PlayerAvatar player={p} size="sm" />
-                    <span className="text-[13px] font-bold">{p.name}</span>
+                    <span className="min-w-0 truncate text-[13px] font-bold">{p.name}</span>
                     {isSelf && (
                       <span
-                        className={`rounded px-1 py-0.5 font-arcade-mono text-[9px] leading-none font-bold uppercase ${
+                        className={`shrink-0 rounded px-1 py-0.5 font-arcade-mono text-[9px] leading-none font-bold uppercase ${
                           active
                             ? "border border-current text-current"
                             : "bg-[var(--rt-accent-soft)] text-[var(--rt-accent-ink)]"
@@ -196,7 +193,7 @@ function HomePage() {
                       </span>
                     )}
                     <span
-                      className={`tnum font-arcade-mono text-[12px] font-bold ${
+                      className={`tnum shrink-0 font-arcade-mono text-[12px] font-bold whitespace-nowrap ${
                         active ? "" : "text-[var(--rt-accent-ink)]"
                       }`}
                     >
@@ -223,10 +220,9 @@ function HomePage() {
                   <button
                     type="button"
                     aria-pressed={active}
-                    aria-label={`${p.name} - All clear`}
                     title={showLabel ? undefined : `${p.name} (All clear)`}
                     onClick={() => setActivePlayerId(p.id)}
-                    className={`rt2-focus relative inline-flex min-h-[36px] cursor-pointer items-center rounded-full border transition-[background-color,border-color,color,padding,transform,box-shadow,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
+                    className={`rt2-focus relative inline-flex min-h-[36px] max-w-full cursor-pointer items-center rounded-full border transition-[background-color,border-color,color,padding,transform,box-shadow,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
                       active
                         ? "border-[var(--rt-accent)] bg-[var(--rt-accent)] py-1 pr-2.5 pl-1 text-[var(--rt-accent-fg)]"
                         : expandedRoster
@@ -236,12 +232,14 @@ function HomePage() {
                             : "border-transparent bg-transparent p-0.5 text-[var(--rt-ink)] hover:scale-110"
                     }`}
                   >
-                    <span className="relative inline-flex shrink-0">
+                    <span aria-hidden="true" className="relative inline-flex shrink-0">
                       <PlayerAvatar player={p} size="sm" />
                     </span>
 
+                    <span className="sr-only">{p.name} - All clear</span>
                     <span
-                      className="grid transition-[grid-template-columns,opacity,margin] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      aria-hidden="true"
+                      className="grid min-w-0 transition-[grid-template-columns,opacity,margin] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       style={{
                         gridTemplateColumns: showLabel ? "1fr" : "0fr",
                         opacity: showLabel ? 1 : 0,
@@ -249,10 +247,10 @@ function HomePage() {
                       }}
                     >
                       <span className="flex items-center gap-1.5 overflow-hidden text-[13px] font-bold whitespace-nowrap">
-                        <span>{p.name}</span>
+                        <span className="min-w-0 truncate">{p.name}</span>
                         {isSelf && (
                           <span
-                            className={`rounded px-1 py-0.5 font-arcade-mono text-[9px] leading-none font-bold uppercase ${
+                            className={`shrink-0 rounded px-1 py-0.5 font-arcade-mono text-[9px] leading-none font-bold uppercase ${
                               active
                                 ? "border border-current text-current"
                                 : "bg-[var(--rt-accent-soft)] text-[var(--rt-accent-ink)]"
@@ -270,7 +268,7 @@ function HomePage() {
                           <Check
                             size={12}
                             weight="bold"
-                            className={active ? "" : "text-[var(--rt-teal-ink)]"}
+                            className={active ? "shrink-0" : "shrink-0 text-[var(--rt-teal-ink)]"}
                           />
                         )}
                       </span>
@@ -286,7 +284,7 @@ function HomePage() {
       {/* ============================================================
           BILLS TO PAY (4-COL PAY-ALL + 8-COL BOSS BILLS)
          ============================================================ */}
-      <section id="bills" className="grid gap-6 lg:grid-cols-12">
+      <section id="bills" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-12">
           <div className="border-b-2 border-[var(--rt-border)] pb-2">
             <h1 className="rt2-display text-3xl font-extrabold">
