@@ -490,7 +490,7 @@ function PlayerDetailRoute() {
                   type="button"
                   onClick={scrollToMonthlyBadges}
                   aria-label="Jump to monthly badges history"
-                  className="rt2-focus rt2-btn-secondary inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-arcade-mono text-[12px] font-bold"
+                  className="rt2-focus rt2-btn-secondary inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-arcade-mono text-[12px] font-bold md:hidden"
                 >
                   {latestMonthlyBadge.stickerSrc ? (
                     <img
