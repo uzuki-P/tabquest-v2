@@ -236,25 +236,50 @@ export function PlayerAvatar({
   )
 }
 
-const TIER_DESCRIPTIONS: Record<ReturnType<typeof tierForSpend>, string> = {
-  "Final Boss": "75%+ of the #1 monthly spender",
-  Miniboss: "50% to 74% of the #1 monthly spender",
-  Regular: "25% to 49% of the #1 monthly spender",
-  Rookie: "Under 25% of the #1 monthly spender",
+const TIER_DESCRIPTIONS: Record<
+  "monthly" | "all-time",
+  Record<ReturnType<typeof tierForSpend>, string>
+> = {
+  monthly: {
+    "Final Boss": "75%+ of the #1 monthly spender",
+    Miniboss: "50% to 74% of the #1 monthly spender",
+    Regular: "25% to 49% of the #1 monthly spender",
+    Rookie: "Under 25% of the #1 monthly spender",
+  },
+  "all-time": {
+    "Final Boss": "75%+ of the #1 all-time spender",
+    Miniboss: "50% to 74% of the #1 all-time spender",
+    Regular: "25% to 49% of the #1 all-time spender",
+    Rookie: "Under 25% of the #1 all-time spender",
+  },
 }
 
-const BADGE_DESCRIPTIONS: Record<EarnedBadge, string> = {
-  "Top spender": "Highest total spend this month",
-  "Big heart": "Highest total tips dropped in the jar",
-  "Discount hunter": "Highest voucher discount savings rate",
-  Loyal: "Joined the most group orders this month",
-  "Biggest strike": "Largest single-bill share this month",
+const BADGE_DESCRIPTIONS: Record<
+  "monthly" | "all-time",
+  Record<EarnedBadge, string>
+> = {
+  monthly: {
+    "Top spender": "Highest total spend this month",
+    "Big heart": "Highest total tips dropped in the jar",
+    "Discount hunter": "Highest voucher discount savings rate",
+    Loyal: "Joined the most group orders this month",
+    "Biggest strike": "Largest single-bill share this month",
+  },
+  "all-time": {
+    "Top spender": "Highest total spend all-time",
+    "Big heart": "Highest total tips dropped in the jar",
+    "Discount hunter": "Highest voucher discount savings rate",
+    Loyal: "Joined the most group orders all-time",
+    "Biggest strike": "Largest single-bill share all-time",
+  },
 }
 
 export function TierPill({
   tier,
+  scope = "monthly",
 }: {
   tier: ReturnType<typeof tierForSpend>
+  scope?: "monthly" | "all-time"
 }) {
   const cls =
     tier === "Final Boss"
@@ -277,7 +302,7 @@ export function TierPill({
         role="tooltip"
         className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden -translate-x-1/2 rounded bg-[var(--rt-tip-bg)] px-2.5 py-1 font-ui-sans text-[12px] font-semibold whitespace-nowrap text-[var(--rt-tip-ink)] shadow-lg group-hover/tip:block"
       >
-        {TIER_DESCRIPTIONS[tier]}
+        {TIER_DESCRIPTIONS[scope][tier]}
       </span>
     </span>
   )
@@ -285,8 +310,10 @@ export function TierPill({
 
 export function EarnedBadgePill({
   badge,
+  scope = "monthly",
 }: {
   badge: EarnedBadge
+  scope?: "monthly" | "all-time"
 }) {
   return (
     <span className="group/tip relative inline-flex">
@@ -298,7 +325,7 @@ export function EarnedBadgePill({
         role="tooltip"
         className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 hidden -translate-x-1/2 rounded bg-[var(--rt-tip-bg)] px-2.5 py-1 font-ui-sans text-[12px] font-semibold whitespace-nowrap text-[var(--rt-tip-ink)] shadow-lg group-hover/tip:block"
       >
-        {BADGE_DESCRIPTIONS[badge]}
+        {BADGE_DESCRIPTIONS[scope][badge]}
       </span>
     </span>
   )
@@ -903,6 +930,10 @@ export function PayAllCard({
   const underpay = Math.max(0, owed - selectedAmount)
   const projection = projectTipRank(players, player.id, selectedTip)
   const targets = getTipTargets(players, player.id)
+  const currentMonthTips =
+    players.length > 0
+      ? (players.find((p) => p.id === player.id)?.monthlyTips ?? 0)
+      : player.monthlyTips
 
   const hasNextTarget =
     targets.currentRank !== 1 &&
@@ -974,7 +1005,8 @@ export function PayAllCard({
           <span className="truncate">Pay all ({player.name})</span>
         </span>
         <span className="tnum shrink-0 font-arcade-mono text-[14px] text-[var(--rt-muted)]">
-          {player.unpaidBills.length} bills
+          {player.unpaidBills.length}{" "}
+          {player.unpaidBills.length === 1 ? "bill" : "bills"}
         </span>
       </div>
 
@@ -986,7 +1018,7 @@ export function PayAllCard({
           <p className="mt-1 text-[15px] text-[var(--rt-muted)]">
             Zero unpaid bills. Monthly tips:{" "}
             <span className="tnum font-arcade-mono text-[17px] font-bold text-[var(--rt-ink)]">
-              +{formatRupiah(player.monthlyTips)}
+              +{formatRupiah(currentMonthTips)}
             </span>
           </p>
         </div>
@@ -1034,7 +1066,15 @@ export function PayAllCard({
               <p className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--rt-muted)]">
                 <Crown size={16} weight="fill" className="shrink-0 text-[var(--rt-amber-ink)]" />
                 {targets.currentRank === 1 || targets.toFirst === null ? (
-                  "You hold #1 on the Tip Rank"
+                  currentMonthTips > 0 ? (
+                    isLinkedSelf ? (
+                      "You hold #1 on the Tip Rank"
+                    ) : (
+                      `${player.name} holds #1 on the Tip Rank`
+                    )
+                  ) : (
+                    "Be the first on this month's Tip Rank"
+                  )
                 ) : (
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     Tip{" "}
@@ -1228,8 +1268,10 @@ export function PayAllCard({
                     ? `Passes ${projection.overtakes[0]} and ${projection.overtakes[1]}`
                     : projection.overtakes.length > 2
                       ? `Passes ${projection.overtakes[0]} and ${projection.overtakes.length - 1} others`
-                      : targets.currentRank === 1
-                        ? "You hold #1 on the Tip Rank"
+                      : targets.currentRank === 1 && currentMonthTips > 0
+                        ? isLinkedSelf
+                          ? "You hold #1 on the Tip Rank"
+                          : `${player.name} holds #1 on the Tip Rank`
                         : selectedTip > 0
                           ? `Adds +${formatRupiah(selectedTip)} tip`
                           : "Pick a quick amount or enter a custom amount"}
@@ -1838,7 +1880,8 @@ export function AdminCollectDrawer({
                       <div>
                         <p className="text-[17px] font-bold">{d.name}</p>
                         <p className="tnum font-arcade-mono text-[14px] text-[var(--rt-muted)]">
-                          Owes {formatRupiah(dOwed)} ({d.unpaidBills.length} bills)
+                          Owes {formatRupiah(dOwed)} ({d.unpaidBills.length}{" "}
+                          {d.unpaidBills.length === 1 ? "bill" : "bills"})
                         </p>
                       </div>
                     </div>

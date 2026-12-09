@@ -245,7 +245,7 @@ function AllRanksRoute() {
           {shownSpenders.length === 0 && shownTippers.length === 0 ? (
             <div className="rounded border-2 border-[var(--rt-border)] bg-[var(--rt-surface)] p-8 text-center">
               <p className="text-[16px] font-bold">
-                No pilots match "<span className="[overflow-wrap:anywhere]">{query || tierFilter}</span>".
+                No players match "<span className="[overflow-wrap:anywhere]">{query || tierFilter}</span>".
               </p>
               <button
                 type="button"
@@ -297,7 +297,7 @@ function AllRanksRoute() {
                       >
                         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                           <span className="rt2-display flex w-6 shrink-0 items-center justify-center text-2xl font-extrabold text-[var(--rt-muted)] sm:w-7 sm:text-3xl">
-                            {rank === 1 ? (
+                            {rank === 1 && p.monthlySpend > 0 ? (
                               <Crown
                                 size={20}
                                 weight="fill"
@@ -310,7 +310,11 @@ function AllRanksRoute() {
                           <PlayerAvatar player={p} size="md" heroAttr />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <PlayerHoverCard player={p}>
+                              <PlayerHoverCard
+                                player={p}
+                                boardPlayers={scopedPlayers}
+                                scope={scope}
+                              >
                                 <span
                                   data-hero-name=""
                                   className="rt2-row-title truncate text-[16px] font-bold sm:text-[17px]"
@@ -329,8 +333,10 @@ function AllRanksRoute() {
                               )}
                             </div>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <TierPill tier={tier} />
-                              {p.badge && <EarnedBadgePill badge={p.badge} />}
+                              <TierPill tier={tier} scope={scope} />
+                              {p.badge && (
+                                <EarnedBadgePill badge={p.badge} scope={scope} />
+                              )}
                             </div>
                           </div>
                         </div>
@@ -344,9 +350,15 @@ function AllRanksRoute() {
                               Saved {formatRupiah(p.savedDiscount)} ({p.savedPct}%)
                             </p>
                             <p className="tnum text-[13px] font-bold whitespace-nowrap text-[var(--rt-accent-ink)] sm:text-[14px]">
-                              {gap
-                                ? `Steal #${gap.targetRank} for ${formatRupiah(gap.amount)}`
-                                : "Holds #1"}
+                              {!gap
+                                ? p.monthlySpend > 0
+                                  ? "Holds #1"
+                                  : "No spend yet"
+                                : gap.amount === 0
+                                  ? p.monthlySpend > 0
+                                    ? `Tied with #${gap.targetRank}`
+                                    : "No spend yet"
+                                  : `Steal #${gap.targetRank} for ${formatRupiah(gap.amount)}`}
                             </p>
                           </div>
                         </div>
@@ -400,7 +412,7 @@ function AllRanksRoute() {
                       >
                         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                           <span className="rt2-display flex w-6 shrink-0 items-center justify-center text-2xl font-extrabold text-[var(--rt-muted)] sm:w-7 sm:text-3xl">
-                            {rank === 1 ? (
+                            {rank === 1 && p.monthlyTips > 0 ? (
                               <Crown
                                 size={20}
                                 weight="fill"
@@ -413,7 +425,11 @@ function AllRanksRoute() {
                           <PlayerAvatar player={p} size="md" heroAttr />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <PlayerHoverCard player={p}>
+                              <PlayerHoverCard
+                                player={p}
+                                boardPlayers={scopedPlayers}
+                                scope={scope}
+                              >
                                 <span
                                   data-hero-name=""
                                   className="rt2-row-title truncate text-[16px] font-bold sm:text-[17px]"
@@ -433,7 +449,7 @@ function AllRanksRoute() {
                             </div>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
                               {p.badge === "Big heart" && (
-                                <EarnedBadgePill badge={p.badge} />
+                                <EarnedBadgePill badge={p.badge} scope={scope} />
                               )}
                               <span className="tnum font-arcade-mono text-[12px] text-[var(--rt-muted)] sm:text-[13px]">
                                 {p.monthlyTips > 0
@@ -453,9 +469,11 @@ function AllRanksRoute() {
                               {sharePct}% of the jar
                             </p>
                             <p className="tnum text-[13px] font-bold whitespace-nowrap text-[var(--rt-accent-ink)] sm:text-[14px]">
-                              {tipGap !== null
-                                ? `Take #${rank - 1} for +${formatRupiah(tipGap)}`
-                                : "Leader"}
+                              {totalTipPot === 0
+                                ? "No tips yet"
+                                : tipGap !== null
+                                  ? `Take #${rank - 1} for +${formatRupiah(tipGap)}`
+                                  : "Leader"}
                             </p>
                           </div>
                         </div>
@@ -468,7 +486,8 @@ function AllRanksRoute() {
           )}
 
           <p className="text-[15px] text-[var(--rt-muted)]">
-            {scopedPlayers.length} players,{" "}
+            {scopedPlayers.length}{" "}
+            {scopedPlayers.length === 1 ? "player" : "players"},{" "}
             {scope === "all-time" ? "all-time" : monthLabel} jar total{" "}
             <span className="tnum font-arcade-mono font-bold text-[var(--rt-ink)]">
               {formatRupiah(totalTipPot)}

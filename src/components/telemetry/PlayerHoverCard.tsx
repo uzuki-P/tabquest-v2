@@ -92,11 +92,21 @@ export function PlayerHoverCard({
   children,
   className = "",
   placement = "auto",
+  boardPlayers,
+  scope = "monthly",
+  spendRank: spendRankOverride,
+  tipRank: tipRankOverride,
+  topSpend: topSpendOverride,
 }: {
   player: PlayerSummary
   children: ReactNode
   className?: string
   placement?: "auto" | "top" | "bottom"
+  boardPlayers?: PlayerSummary[]
+  scope?: "monthly" | "all-time"
+  spendRank?: number
+  tipRank?: number
+  topSpend?: number
 }) {
   const { players } = useAppStore()
   const [open, setOpen] = useState(false)
@@ -141,11 +151,14 @@ export function PlayerHoverCard({
     timerRef.current = window.setTimeout(() => setOpen(false), 100)
   }
 
-  const spendBoard = getSpendingLeaderboard(players)
-  const tipBoard = getTipLeaderboard(players)
-  const topSpend = spendBoard[0]?.monthlySpend ?? 0
-  const spendRank = spendBoard.findIndex((p) => p.id === player.id) + 1
-  const tipRank = tipBoard.findIndex((p) => p.id === player.id) + 1
+  const sourcePlayers = boardPlayers ?? players
+  const spendBoard = getSpendingLeaderboard(sourcePlayers)
+  const tipBoard = getTipLeaderboard(sourcePlayers)
+  const topSpend = topSpendOverride ?? (spendBoard[0]?.monthlySpend ?? 0)
+  const spendRank =
+    spendRankOverride ?? spendBoard.findIndex((p) => p.id === player.id) + 1
+  const tipRank =
+    tipRankOverride ?? tipBoard.findIndex((p) => p.id === player.id) + 1
   const tier = tierForSpend(player.monthlySpend, topSpend)
   const owed = getPlayerUnpaidTotal(player)
 
@@ -184,7 +197,9 @@ export function PlayerHoverCard({
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-bold">{player.name}</p>
                 <p className="font-arcade-mono text-[12px] text-[var(--rt-muted)]">
-                  {player.ordersCount} bills
+                  {player.ordersCount}{" "}
+                  {player.ordersCount === 1 ? "bill" : "bills"}
+                  {scope === "all-time" ? " all-time" : ""}
                 </p>
               </div>
             </div>
@@ -224,7 +239,7 @@ export function PlayerHoverCard({
           </div>
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <TierPill tier={tier} />
+            <TierPill tier={tier} scope={scope} />
             {player.badge && (
               <span className="inline-flex items-center gap-1 rounded bg-[var(--rt-ink)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--rt-surface)]">
                 <BadgeIcon badge={player.badge} size={11} />

@@ -25,6 +25,7 @@ import type {
 } from "@/domain/types"
 import {
   formatRelativeTime,
+  gapToNextSpend,
   getSpendingLeaderboard,
   getTipLeaderboard,
   makePlayerHandle,
@@ -1198,6 +1199,7 @@ export async function getPlayerDetail(
   const totalTipPot = allTimePlayers.reduce((s, p) => s + p.monthlyTips, 0)
   const spendRank = spendBoard.findIndex((p) => p.id === playerId) + 1
   const tipRank = tipBoard.findIndex((p) => p.id === playerId) + 1
+  const spendGap = gapToNextSpend(playerId, spendBoard)
 
   const orderHistory: Array<{ bill: BillSummary; split: BillSplitSummary }> = []
   for (const bill of allBills) {
@@ -1308,13 +1310,31 @@ export async function getPlayerDetail(
       companionCounts.set(s.playerId, (companionCounts.get(s.playerId) ?? 0) + 1)
     }
   }
+  const spendRankById = new Map(spendBoard.map((p, idx) => [p.id, idx + 1]))
+  const tipRankById = new Map(tipBoard.map((p, idx) => [p.id, idx + 1]))
   const playerMap = new Map(allTimePlayers.map((p) => [p.id, p]))
   const companions = [...companionCounts.entries()]
     .map(([pid, billCount]) => {
       const target = playerMap.get(pid)
-      return target ? { player: target, billCount } : null
+      return target
+        ? {
+            player: target,
+            billCount,
+            spendRank: spendRankById.get(pid) ?? 0,
+            tipRank: tipRankById.get(pid) ?? 0,
+          }
+        : null
     })
-    .filter((x): x is { player: PlayerSummary; billCount: number } => x !== null)
+    .filter(
+      (
+        x
+      ): x is {
+        player: PlayerSummary
+        billCount: number
+        spendRank: number
+        tipRank: number
+      } => x !== null
+    )
     .sort((a, b) => b.billCount - a.billCount)
 
   // Monthly #1 badges across all months (computed in a single pass above)
@@ -1326,6 +1346,7 @@ export async function getPlayerDetail(
     spendRank,
     tipRank,
     topSpend,
+    spendGap,
     totalTipPot,
     orderHistory,
     monthlySeries,

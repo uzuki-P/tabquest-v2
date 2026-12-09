@@ -866,7 +866,7 @@ describe("Phase 4 D1 services", () => {
       "tips:2026-10",
     ])
 
-    // Player detail returns full history across Oct + Nov
+    // Player detail returns full history across Oct + Nov with all-time ranks & spendGap
     const aliceDetail = await getPlayerDetail(db, alice.id)
     expect(
       aliceDetail.monthlyBadges.map((b) => `${b.kind}:${b.monthKey}`)
@@ -874,6 +874,22 @@ describe("Phase 4 D1 services", () => {
     expect(
       aliceDetail.player.currentMonthBadges?.map((b) => `${b.kind}:${b.monthKey}`)
     ).toEqual(["spending:2026-11", "tips:2026-11"])
+    expect(aliceDetail.spendRank).toBe(1)
+    expect(aliceDetail.spendGap).toBeNull()
+    expect(aliceDetail.companions[0]).toMatchObject({
+      billCount: 2,
+      spendRank: 2,
+      tipRank: 2,
+    })
+
+    const bobDetail = await getPlayerDetail(db, bob.id)
+    expect(bobDetail.spendRank).toBe(2)
+    expect(bobDetail.spendGap).toEqual({ targetRank: 1, amount: 65000 })
+    expect(bobDetail.companions[0]).toMatchObject({
+      billCount: 2,
+      spendRank: 1,
+      tipRank: 1,
+    })
   })
 
   it("computes latest standing change for crown takeover, close chase, and overtake deterministically", () => {

@@ -109,7 +109,8 @@ function AdminBillsPage() {
             {formatRupiah(totalOutstanding)}
           </p>
           <p className="mt-1 text-[14px] text-[var(--rt-muted)]">
-            Across {openDebtors.length} players
+            Across {openDebtors.length}{" "}
+            {openDebtors.length === 1 ? "player" : "players"}
           </p>
         </div>
 

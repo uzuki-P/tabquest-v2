@@ -210,7 +210,9 @@ function BillsArchivePage() {
                 const tips = bill.splits.reduce(
                   (s, x) =>
                     s +
-                    (x.paidAmount !== null ? x.paidAmount - x.totalOwed : 0),
+                    (x.status === "paid" && x.paidAmount !== null
+                      ? Math.max(0, x.paidAmount - x.totalOwed)
+                      : 0),
                   0
                 )
                 return (

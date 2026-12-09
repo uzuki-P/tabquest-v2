@@ -41,9 +41,7 @@ import {
 } from "@/components/telemetry/components"
 import { formatRupiah } from "@/domain/money"
 import {
-  gapToNextSpend,
   getPlayerUnpaidTotal,
-  getSpendingLeaderboard,
   tierForSpend,
 } from "@/domain/types"
 import type { PlayerDetailResponse } from "@/domain/types"
@@ -224,11 +222,10 @@ function PlayerDetailRoute() {
   }
 
   const player = detail.player
-  const spendBoard = getSpendingLeaderboard(players)
   const spendRank = detail.spendRank
   const tipRank = detail.tipRank
   const tier = tierForSpend(player.monthlySpend, detail.topSpend)
-  const gap = gapToNextSpend(player.id, spendBoard)
+  const gap = detail.spendGap
   const jarShare =
     detail.totalTipPot > 0
       ? ((player.monthlyTips / detail.totalTipPot) * 100).toFixed(1)
@@ -348,9 +345,10 @@ function PlayerDetailRoute() {
                   )}
                 </div>
                 <p className="tnum mt-1 font-arcade-mono text-[13px] text-[var(--rt-muted)]">
-                  {player.ordersCount} bills · Avg {formatRupiah(avgPerOrder)}{" "}
-                  / bill · Saved {formatRupiah(player.savedDiscount)} (
-                  {player.savedPct}%)
+                  {player.ordersCount}{" "}
+                  {player.ordersCount === 1 ? "bill" : "bills"} · Avg{" "}
+                  {formatRupiah(avgPerOrder)} / bill · Saved{" "}
+                  {formatRupiah(player.savedDiscount)} ({player.savedPct}%)
                 </p>
 
                 {/* Avatar & name controls + moderation notices */}
@@ -483,8 +481,10 @@ function PlayerDetailRoute() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <TierPill tier={tier} />
-              {player.badge && <EarnedBadgePill badge={player.badge} />}
+              <TierPill tier={tier} scope="all-time" />
+              {player.badge && (
+                <EarnedBadgePill badge={player.badge} scope="all-time" />
+              )}
               {latestMonthlyBadge && (
                 <button
                   type="button"
@@ -538,13 +538,14 @@ function PlayerDetailRoute() {
             {formatRupiah(player.monthlySpend)}
           </p>
           <p className="mt-1 text-[13px] text-[var(--rt-muted)]">
-            {player.ordersCount} bills this month
+            {player.ordersCount} {player.ordersCount === 1 ? "bill" : "bills"}{" "}
+            all-time
           </p>
         </div>
 
         <div className="rounded border-2 border-[var(--rt-border)] bg-[var(--rt-surface)] p-4">
           <p className="text-[14px] font-bold text-[var(--rt-muted)]">
-            Monthly tips
+            Total tips
           </p>
           <p className="tnum mt-1 font-arcade-mono text-2xl font-bold text-[var(--rt-teal-ink)]">
             +{formatRupiah(player.monthlyTips)}
@@ -563,9 +564,15 @@ function PlayerDetailRoute() {
           </p>
           <p className="mt-1 text-[13px] text-[var(--rt-muted)]">
             {player.savedPct}% saved{" "}
-            {gap
-              ? `| ${formatRupiah(gap.amount)} to #${gap.targetRank}`
-              : "| #1 spender"}
+            {!gap
+              ? player.monthlySpend > 0
+                ? "| #1 spender"
+                : ""
+              : gap.amount === 0
+                ? player.monthlySpend > 0
+                  ? `| Tied with #${gap.targetRank}`
+                  : ""
+                : `| ${formatRupiah(gap.amount)} to #${gap.targetRank}`}
           </p>
         </div>
 
@@ -859,7 +866,8 @@ function PlayerDetailRoute() {
                 <div className="mt-auto pt-3">
                 <div className="flex flex-col gap-0.5 rounded border border-[var(--rt-border-soft)] bg-[var(--rt-surface-alt)] px-3 py-2 font-arcade-mono text-[12px]">
                   <span className="truncate font-bold text-[var(--rt-ink)]">
-                    {activeMonth.label} · {activeMonth.orders} bills
+                    {activeMonth.label} · {activeMonth.orders}{" "}
+                    {activeMonth.orders === 1 ? "bill" : "bills"}
                   </span>
                   <span className="tnum truncate text-[var(--rt-muted)]">
                     Net{" "}
@@ -1092,7 +1100,8 @@ function PlayerDetailRoute() {
                   Where it goes
                 </h2>
                 <span className="font-arcade-mono text-[13px] text-[var(--rt-muted)]">
-                  {merchantSplit.length} merchants
+                  {merchantSplit.length}{" "}
+                  {merchantSplit.length === 1 ? "merchant" : "merchants"}
                 </span>
               </div>
 
@@ -1237,8 +1246,7 @@ function PlayerDetailRoute() {
 
             {orderHistory.length === 0 ? (
               <p className="py-8 text-[15px] text-[var(--rt-muted)]">
-                No orders this month. Orders appear here after the next group
-                order.
+                No orders yet. Orders appear here after the next group order.
               </p>
             ) : (
               <>
@@ -1346,8 +1354,21 @@ function PlayerDetailRoute() {
                 Squadmates who share the most orders with {player.name}.
               </p>
               <div className="mt-3 flex flex-wrap gap-2.5">
-                {companions.map(({ player: mate, billCount }) => (
-                  <PlayerHoverCard key={mate.id} player={mate}>
+                {companions.map(
+                  ({
+                    player: mate,
+                    billCount,
+                    spendRank: mateSpendRank,
+                    tipRank: mateTipRank,
+                  }) => (
+                    <PlayerHoverCard
+                      key={mate.id}
+                      player={mate}
+                      scope="all-time"
+                      spendRank={mateSpendRank}
+                      tipRank={mateTipRank}
+                      topSpend={detail.topSpend}
+                    >
                     <Link
                       to="/players/$playerId"
                       params={{ playerId: mate.id }}

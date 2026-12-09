@@ -212,6 +212,7 @@ export interface PlayerDetailResponse {
   spendRank: number
   tipRank: number
   topSpend: number
+  spendGap: { targetRank: number; amount: number } | null
   totalTipPot: number
   orderHistory: Array<{
     bill: BillSummary
@@ -236,6 +237,8 @@ export interface PlayerDetailResponse {
   companions: Array<{
     player: PlayerSummary
     billCount: number
+    spendRank: number
+    tipRank: number
   }>
   monthlyBadges: PlayerMonthlyBadge[]
 }
