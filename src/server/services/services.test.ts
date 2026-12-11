@@ -453,6 +453,72 @@ describe("Phase 4 D1 services", () => {
     expect(toggled.status).toBe("unpaid")
   })
 
+  it("confirms a pending claim when its bill is marked paid from bill detail, so it never resurfaces on a later bill", async () => {
+    const { db } = createTestDb()
+    const now = new Date("2026-12-08T08:00:00.000Z")
+    await db.insert(schema.user).values({
+      id: "u-jhon",
+      name: "Jhon",
+      email: "jhon@example.com",
+      emailVerified: true,
+      role: "user",
+      createdAt: now,
+      updatedAt: now,
+    })
+    const jhon = await createPlayer(db, { name: "Jhon", email: "jhon@example.com" })
+    await updatePlayer(db, null, jhon.id, { userId: "u-jhon" })
+
+    const singleItemBill = (merchant: string, orderDate: string, price: number) =>
+      createBill(db, {
+        merchant,
+        orderDate,
+        publish: true,
+        items: [{ id: "i1", name: "Ramen", quantity: 1, bundleSize: 1, unitPrice: price }],
+        adjustments: [],
+        billPlayers: [{ id: jhon.id, playerId: jhon.id, alias: "Jhon" }],
+        allocations: [{ itemKey: "i1", billPlayerKey: jhon.id, quantity: 1 }],
+      })
+
+    const oldBill = await singleItemBill("Nakama", "2026-12-08", 10918)
+    const claim = await createTransferClaimForUser(db, "u-jhon", { claimedAmount: 11000 })
+
+    // Admin settles via the bill detail custom amount dialog, not Collect All
+    const oldDetail = await getPublicBillDetail(db, oldBill.publicId)
+    await toggleBillPlayerPayment(
+      db,
+      { billPlayerId: oldDetail.bill.splits[0]!.billPlayerId, status: "paid", paidAmount: 11000 },
+      "admin@example.com"
+    )
+    const [claimRow] = await db
+      .select()
+      .from(schema.transferClaims)
+      .where(eq(schema.transferClaims.id, claim.id))
+    expect(claimRow?.status).toBe("confirmed")
+    expect(claimRow?.resolvedBy).toBe("admin@example.com")
+
+    // A stale pending claim left by older code is hidden once its splits are paid
+    await db.insert(schema.transferClaims).values({
+      id: "legacy-stale-claim",
+      playerId: jhon.id,
+      claimedAmount: 11000,
+      expectedOwedAtClaim: 10918,
+      billPlayerIdsJson: JSON.stringify([oldDetail.bill.splits[0]!.billPlayerId]),
+      status: "pending",
+      createdAt: "2026-12-08T08:23:07.930Z",
+    })
+
+    await singleItemBill("Nakama", "2026-12-11", 11356)
+    const home = await getHomeFeed(db, "2026-12")
+    const summary = home.players.find((p) => p.id === jhon.id)
+    expect(summary?.unpaidBills).toHaveLength(1)
+    expect(summary?.pendingClaim).toBeNull()
+
+    // A fresh claim against the new bill still shows up
+    const fresh = await createTransferClaimForUser(db, "u-jhon", { claimedAmount: 11356 })
+    const homeAfter = await getHomeFeed(db, "2026-12")
+    expect(homeAfter.players.find((p) => p.id === jhon.id)?.pendingClaim?.id).toBe(fresh.id)
+  })
+
   it("returns 503 OCR_NOT_CONFIGURED when vision-api env vars are missing, and proxies headers when set", async () => {
     await expect(
       submitOcrJob(

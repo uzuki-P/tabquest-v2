@@ -35,6 +35,7 @@ import { shortMonthLabel, todayJakarta } from "@/lib/time"
 
 import { ServiceError } from "./errors"
 import { buildAvatarPublicUrl } from "./players"
+import { isClaimSettled, parseClaimBillPlayerIds } from "./transfer-claims"
 
 const MONTH_KEY_RE = /^\d{4}-\d{2}$/
 
@@ -128,6 +129,7 @@ interface RawSnapshotData {
     playerId: string
     claimedAmount: number
     expectedOwedAtClaim: number
+    billPlayerIdsJson: string
     createdAt: string
   }>
 }
@@ -200,6 +202,7 @@ async function loadSummarySnapshot(db: Database): Promise<RawSnapshotData> {
           playerId: transferClaims.playerId,
           claimedAmount: transferClaims.claimedAmount,
           expectedOwedAtClaim: transferClaims.expectedOwedAtClaim,
+          billPlayerIdsJson: transferClaims.billPlayerIdsJson,
           createdAt: transferClaims.createdAt,
         })
         .from(transferClaims)
@@ -836,8 +839,15 @@ function buildPlayerSummaries(
   monthlyBadgesByPlayer?: Map<string, PlayerMonthlyBadge[]>
 ): PlayerSummary[] {
   const billById = new Map(allBills.map((b) => [b.id, b]))
+  const paymentStatusByBpId = new Map(
+    snapshot.bpStatusRows.map((r) => [r.billPlayerId, r.paymentStatus])
+  )
   const claimByPlayerId = new Map<string, RawSnapshotData["pendingClaims"][number]>()
   for (const c of snapshot.pendingClaims) {
+    // Hide claims already settled outside Collect All (e.g. bill detail Mark paid)
+    if (isClaimSettled(parseClaimBillPlayerIds(c.billPlayerIdsJson), paymentStatusByBpId)) {
+      continue
+    }
     if (!claimByPlayerId.has(c.playerId)) {
       claimByPlayerId.set(c.playerId, c)
     }

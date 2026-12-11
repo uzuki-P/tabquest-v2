@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull } from "drizzle-orm"
 import { uuidv7 } from "uuidv7"
 import { z } from "zod"
 
@@ -11,9 +11,11 @@ import {
   players,
   transferClaims,
 } from "@/db/schema"
+import { chunkForD1 } from "@/db/limits"
 import { nowUtcIso } from "@/lib/time"
 
 import { ServiceError } from "./errors"
+import { isClaimSettled, parseClaimBillPlayerIds } from "./transfer-claims"
 
 const safePositiveInt = z
   .number()
@@ -54,7 +56,9 @@ export const dismissTransferClaimSchema = z.object({
 /**
  * Toggles a single bill-player's payment status and/or records an explicit
  * `paidAmount`. Uses an atomic `db.batch([...])` to update `payment_statuses`
- * and append a `payment_events` audit record.
+ * and append a `payment_events` audit record. Marking a split paid also
+ * confirms the player's pending transfer claims whose covered splits are now
+ * all paid, so a settled claim never resurfaces against a later bill.
  */
 export async function toggleBillPlayerPayment(
   db: Database,
@@ -63,18 +67,39 @@ export async function toggleBillPlayerPayment(
 ) {
   const input = togglePaymentSchema.parse(rawInput)
 
-  const [current] = await db
-    .select({
-      billPlayerId: paymentStatuses.billPlayerId,
-      status: paymentStatuses.status,
-      paidAmount: paymentStatuses.paidAmount,
-      paidAt: paymentStatuses.paidAt,
-      shareAmount: billPlayers.shareAmount,
-    })
-    .from(paymentStatuses)
-    .innerJoin(billPlayers, eq(billPlayers.id, paymentStatuses.billPlayerId))
-    .where(eq(paymentStatuses.billPlayerId, input.billPlayerId))
-    .limit(1)
+  const [currentRows, pendingClaimRows] = await db.batch([
+    db
+      .select({
+        billPlayerId: paymentStatuses.billPlayerId,
+        status: paymentStatuses.status,
+        paidAmount: paymentStatuses.paidAmount,
+        paidAt: paymentStatuses.paidAt,
+        shareAmount: billPlayers.shareAmount,
+      })
+      .from(paymentStatuses)
+      .innerJoin(billPlayers, eq(billPlayers.id, paymentStatuses.billPlayerId))
+      .where(eq(paymentStatuses.billPlayerId, input.billPlayerId))
+      .limit(1),
+    db
+      .select({
+        id: transferClaims.id,
+        billPlayerIdsJson: transferClaims.billPlayerIdsJson,
+      })
+      .from(transferClaims)
+      .where(
+        and(
+          eq(transferClaims.status, "pending"),
+          inArray(
+            transferClaims.playerId,
+            db
+              .select({ playerId: billPlayers.playerId })
+              .from(billPlayers)
+              .where(eq(billPlayers.id, input.billPlayerId))
+          )
+        )
+      ),
+  ])
+  const current = currentRows[0]
 
   if (!current) {
     throw new ServiceError(
@@ -105,6 +130,15 @@ export async function toggleBillPlayerPayment(
 
   const statusChanged = current.status !== nextStatus
 
+  const settledClaimIds =
+    statusChanged && nextStatus === "paid"
+      ? await findClaimsSettledByPayment(
+          db,
+          input.billPlayerId,
+          pendingClaimRows
+        )
+      : []
+
   if (statusChanged) {
     await db.batch([
       db
@@ -125,6 +159,19 @@ export async function toggleBillPlayerPayment(
         actorIdentity: actor,
         eventTime: now,
       }),
+      ...(settledClaimIds.length > 0
+        ? [
+            db
+              .update(transferClaims)
+              .set({ status: "confirmed", resolvedAt: now, resolvedBy: actor })
+              .where(
+                and(
+                  inArray(transferClaims.id, settledClaimIds),
+                  eq(transferClaims.status, "pending")
+                )
+              ),
+          ]
+        : []),
     ])
   } else {
     await db
@@ -144,6 +191,49 @@ export async function toggleBillPlayerPayment(
     paidAt: nextPaidAt,
     updatedAt: now,
   }
+}
+
+/**
+ * Returns the pending claims that cover `paidBillPlayerId` and whose other
+ * covered splits are already paid. Reads the other splits' statuses in one
+ * batched round-trip, and skips the read when no claim covers the split.
+ */
+async function findClaimsSettledByPayment(
+  db: Database,
+  paidBillPlayerId: string,
+  pendingClaims: Array<{ id: string; billPlayerIdsJson: string }>
+): Promise<string[]> {
+  const coveringClaims = pendingClaims
+    .map((c) => ({ id: c.id, ids: parseClaimBillPlayerIds(c.billPlayerIdsJson) }))
+    .filter((c) => c.ids.includes(paidBillPlayerId))
+  if (coveringClaims.length === 0) return []
+
+  const otherIds = [
+    ...new Set(
+      coveringClaims.flatMap((c) => c.ids.filter((id) => id !== paidBillPlayerId))
+    ),
+  ]
+  const statusById = new Map<string, string | null>([[paidBillPlayerId, "paid"]])
+  const chunks = chunkForD1(otherIds)
+  if (chunks.length > 0) {
+    const [firstChunk, ...restChunks] = chunks.map((chunk) =>
+      db
+        .select({
+          billPlayerId: paymentStatuses.billPlayerId,
+          status: paymentStatuses.status,
+        })
+        .from(paymentStatuses)
+        .where(inArray(paymentStatuses.billPlayerId, chunk))
+    )
+    const results = await db.batch([firstChunk, ...restChunks])
+    for (const rows of results) {
+      for (const row of rows) statusById.set(row.billPlayerId, row.status)
+    }
+  }
+
+  return coveringClaims
+    .filter((c) => isClaimSettled(c.ids, statusById))
+    .map((c) => c.id)
 }
 
 export interface CollectAllResult {
