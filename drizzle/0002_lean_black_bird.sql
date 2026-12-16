@@ -1,0 +1,1 @@
+ALTER TABLE `bills` ADD `boss_slug` text DEFAULT 'cafe-drink' NOT NULL;

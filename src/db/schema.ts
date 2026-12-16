@@ -148,6 +148,8 @@ export const bills = sqliteTable(
      * bill. Null on drafts, which follow the live flag.
      */
     roundingBillPlayerId: text("rounding_bill_player_id"),
+    /** Boss avatar slug rendered for this bill's HP bar (see src/domain/boss.ts). */
+    bossSlug: text("boss_slug").notNull().default("cafe-drink"),
   },
   (t) => [
     index("bills_status_archived_date_idx").on(

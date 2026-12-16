@@ -428,7 +428,7 @@ export function BillBossAvatar({
 }) {
   const remaining = getBillRemainingAmount(bill)
   const total = bill.splits.reduce((s, x) => s + x.totalOwed, 0) || bill.finalTotal
-  const boss = getBillBossAsset(remaining, total)
+  const boss = getBillBossAsset(remaining, total, bill.bossSlug)
   const sizeClass =
     size === "sm"
       ? "h-24 w-24 sm:h-28 sm:w-28"

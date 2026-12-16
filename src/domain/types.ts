@@ -1,3 +1,5 @@
+import type { BossSlug } from "./boss"
+
 export type AppUserRole = "guest" | "player" | "admin"
 
 export type PaymentMethodType = "bank" | "ewallet" | "qris"
@@ -92,6 +94,7 @@ export interface BillSummary {
   merchant: string
   title: string | null
   orderDate: string
+  bossSlug?: BossSlug
   status: "draft" | "published"
   archivedAt: string | null
   sourceSubtotal: number

@@ -8,6 +8,7 @@ import {
   players,
   transferClaims,
 } from "@/db/schema"
+import { resolveBossSlug } from "@/domain/boss"
 import type {
   BillSplitSummary,
   BillSummary,
@@ -105,6 +106,7 @@ interface RawSnapshotData {
     merchant: string
     title: string | null
     orderDate: string
+    bossSlug: string
     publishedAt: string | null
     createdAt: string
     sourceSubtotal: number
@@ -165,6 +167,7 @@ async function loadSummarySnapshot(db: Database): Promise<RawSnapshotData> {
           merchant: bills.merchant,
           title: bills.title,
           orderDate: bills.orderDate,
+          bossSlug: bills.bossSlug,
           publishedAt: bills.publishedAt,
           createdAt: bills.createdAt,
           sourceSubtotal: bills.sourceSubtotal,
@@ -265,6 +268,7 @@ function buildBillSummaries(
       merchant: b.merchant,
       title: b.title,
       orderDate: b.orderDate,
+      bossSlug: resolveBossSlug(b.bossSlug),
       status: "published",
       archivedAt: null,
       sourceSubtotal: b.sourceSubtotal,

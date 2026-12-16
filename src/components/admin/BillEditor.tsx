@@ -38,6 +38,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  BOSS_CATALOG,
+  DEFAULT_BOSS_SLUG,
+  resolveBossSlug,
+} from "@/domain/boss"
+import type { BossSlug } from "@/domain/boss"
 import { formatRupiah } from "@/domain/money"
 import {
   SplitValidationError,
@@ -67,6 +73,7 @@ export interface BillEditorInitialData {
     merchant: string
     title: string | null
     orderDate: string
+    bossSlug?: string
     status: string
     imageObjectKey: string | null
   }
@@ -312,6 +319,9 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
   const [orderDate, setOrderDate] = useState(
     () => initialData?.bill.orderDate ?? todayJakarta()
   )
+  const [bossSlug, setBossSlug] = useState<BossSlug>(() =>
+    resolveBossSlug(initialData?.bill.bossSlug)
+  )
   const [ocrStatus, setOcrStatus] = useState<
     "idle" | "queued" | "reading" | "done" | "error"
   >("idle")
@@ -366,6 +376,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
   const clearFormFields = () => {
     setMerchant("")
     setTitle("")
+    setBossSlug(DEFAULT_BOSS_SLUG)
     setOcrStatus("idle")
     setOcrMessage("")
     setItems([
@@ -807,6 +818,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
             merchant: initialData?.bill.merchant ?? "",
             title: initialData?.bill.title ?? "",
             orderDate: initialData?.bill.orderDate ?? "",
+            bossSlug: resolveBossSlug(initialData?.bill.bossSlug),
             items: initialItems,
             adjustments: initialAdjustments,
             selectedPlayerIds: initialSelectedPlayerIds,
@@ -829,6 +841,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
         merchant,
         title,
         orderDate,
+        bossSlug,
         items,
         adjustments,
         selectedPlayerIds,
@@ -890,6 +903,7 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
         merchant: merchant.trim() || "Untitled Bill",
         title: title.trim() || null,
         orderDate,
+        bossSlug,
         publish: isPublishedEdit ? true : !asDraft,
         ...(uploadedReceipt
           ? {
@@ -1182,6 +1196,60 @@ export function BillEditor({ mode, initialData }: BillEditorProps) {
                       <p className="tnum mt-0.5 font-arcade-mono text-[18px] font-bold">
                         {formatRupiah(finalTotal)}
                       </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 border-t border-[var(--rt-border-soft)] pt-4">
+                    <span
+                      id="bill-boss-label"
+                      className="block text-[14px] font-bold text-[var(--rt-muted)]"
+                    >
+                      Raid boss
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="bill-boss-label"
+                      className="mt-2 grid gap-2.5 sm:grid-cols-3"
+                    >
+                      {BOSS_CATALOG.map((boss) => {
+                        const selected = bossSlug === boss.slug
+                        return (
+                          <button
+                            key={boss.slug}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setBossSlug(boss.slug)}
+                            className={`rt2-focus flex min-w-0 cursor-pointer items-center gap-3 rounded border-2 p-2.5 text-left transition-colors ${
+                              selected
+                                ? "border-[var(--rt-accent)] bg-[var(--rt-accent-soft)]"
+                                : "border-[var(--rt-ui-border)] bg-[var(--rt-surface-alt)] hover:border-[var(--rt-border)]"
+                            }`}
+                          >
+                            <img
+                              src={`/bosses/${boss.slug}/hp-100.webp`}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-12 w-12 shrink-0 object-contain"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[14px] font-extrabold text-[var(--rt-ink)]">
+                                {boss.name}
+                              </p>
+                              <p className="truncate text-[12px] text-[var(--rt-muted)]">
+                                {boss.subtitle}
+                              </p>
+                            </div>
+                            {selected && (
+                              <CheckCircle
+                                size={18}
+                                weight="fill"
+                                className="shrink-0 text-[var(--rt-accent-ink)]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
                 </section>

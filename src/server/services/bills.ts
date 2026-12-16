@@ -16,6 +16,11 @@ import {
   transferClaims,
 } from "@/db/schema"
 import {
+  DEFAULT_BOSS_SLUG,
+  isBossSlug,
+  resolveBossSlug,
+} from "@/domain/boss"
+import {
   computeSplit,
   roundingBillPlayerId as findRoundingBillPlayerId,
 } from "@/domain/split"
@@ -68,6 +73,11 @@ export const upsertBillSchema = z.object({
     .string()
     .trim()
     .refine(isValidDateString, "Order date must be YYYY-MM-DD."),
+  bossSlug: z
+    .string()
+    .trim()
+    .refine(isBossSlug, "Unknown boss avatar.")
+    .optional(),
   imageObjectKey: z.string().trim().max(200).nullable().optional(),
   imageMediaType: z.string().trim().max(80).nullable().optional(),
   imageByteSize: safeInt.min(0).nullable().optional(),
@@ -353,6 +363,7 @@ export async function createBill(
         archivedAt: null,
         splitVersion: 2,
         roundingBillPlayerId: input.publish ? (roundingBpId ?? null) : null,
+        bossSlug: input.bossSlug ?? DEFAULT_BOSS_SLUG,
       }),
     ]
 
@@ -695,6 +706,7 @@ export async function listAdminBills(db: Database): Promise<{
       merchant: b.merchant,
       title: b.title,
       orderDate: b.orderDate,
+      bossSlug: resolveBossSlug(b.bossSlug),
       status: b.status === "published" ? "published" : "draft",
       archivedAt: b.archivedAt,
       sourceSubtotal: b.sourceSubtotal,
@@ -886,6 +898,7 @@ export async function getPublicBillDetail(
       merchant: bill.merchant,
       title: bill.title,
       orderDate: bill.orderDate,
+      bossSlug: resolveBossSlug(bill.bossSlug),
       status: "published",
       archivedAt: bill.archivedAt,
       sourceSubtotal: bill.sourceSubtotal,
@@ -1107,6 +1120,7 @@ export async function updateBill(
         merchant: input.merchant,
         title: input.title?.trim() || null,
         orderDate: input.orderDate,
+        bossSlug: input.bossSlug ?? existing.bossSlug,
         sourceSubtotal: graph.sourceSubtotal,
         finalTotal: graph.finalTotal,
         status: willPublish ? "published" : "draft",

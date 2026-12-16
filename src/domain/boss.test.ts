@@ -1,8 +1,12 @@
 import { describe, expect, it } from "bun:test"
 import {
+  BOSS_CATALOG,
+  DEFAULT_BOSS_SLUG,
   getBillBossAsset,
   getBillBossHealthPct,
   getBillBossStage,
+  isBossSlug,
+  resolveBossSlug,
 } from "./boss"
 
 describe("bill boss health stages", () => {
@@ -58,5 +62,40 @@ describe("bill boss health stages", () => {
       label: "Defeated",
       healthPct: 0,
     })
+  })
+
+  it("resolves known boss slugs and falls back to default for unknown values", () => {
+    expect(BOSS_CATALOG.map((b) => b.slug)).toEqual([
+      "cafe-drink",
+      "warceh-panglima-mie",
+      "bakery-croissant",
+      "sultongue-tart",
+      "coffee-latte",
+      "warkop-tarik",
+      "martabak-kari",
+    ])
+    expect(isBossSlug("warceh-panglima-mie")).toBe(true)
+    expect(isBossSlug("bakery-croissant")).toBe(true)
+    expect(isBossSlug("sultongue-tart")).toBe(true)
+    expect(isBossSlug("coffee-latte")).toBe(true)
+    expect(isBossSlug("warkop-tarik")).toBe(true)
+    expect(isBossSlug("martabak-kari")).toBe(true)
+    expect(isBossSlug("unknown-boss")).toBe(false)
+
+    expect(resolveBossSlug("warceh-panglima-mie")).toBe("warceh-panglima-mie")
+    expect(resolveBossSlug("coffee-latte")).toBe("coffee-latte")
+    expect(resolveBossSlug("unknown-boss")).toBe(DEFAULT_BOSS_SLUG)
+    expect(resolveBossSlug(null)).toBe(DEFAULT_BOSS_SLUG)
+    expect(resolveBossSlug(undefined)).toBe(DEFAULT_BOSS_SLUG)
+
+    expect(getBillBossAsset(40, 100, "warceh-panglima-mie").src).toBe(
+      "/bosses/warceh-panglima-mie/hp-50.webp"
+    )
+    expect(getBillBossAsset(80, 100, "coffee-latte").src).toBe(
+      "/bosses/coffee-latte/hp-100.webp"
+    )
+    expect(getBillBossAsset(80, 100, "not-a-boss").src).toBe(
+      "/bosses/cafe-drink/hp-100.webp"
+    )
   })
 })

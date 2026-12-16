@@ -252,6 +252,7 @@ describe("Phase 4 D1 services", () => {
       merchant: "Bakmi GM",
       title: "Lunch",
       orderDate: "2026-11-21",
+      bossSlug: "warceh-panglima-mie",
       publish: true,
       imageObjectKey: "receipts/bakmi-1.webp",
       imageMediaType: "image/webp",
@@ -271,6 +272,7 @@ describe("Phase 4 D1 services", () => {
     })
 
     const initialDetail = await getAdminBillDetail(db, created.id)
+    expect(initialDetail.bill.bossSlug).toBe("warceh-panglima-mie")
     const aliceBp = initialDetail.billPlayers.find((bp) => bp.playerId === alice.id)
     expect(aliceBp).toBeDefined()
 
@@ -281,11 +283,12 @@ describe("Phase 4 D1 services", () => {
       "admin@example.com"
     )
 
-    // Edit the bill: change merchant, add Carol, add delivery fee, omit image fields
+    // Edit the bill: change merchant, boss, add Carol, add delivery fee, omit image fields
     const updated = await updateBill(db, created.id, {
       merchant: "Bakmi GM Kemang",
       title: "Friday Lunch",
       orderDate: "2026-11-21",
+      bossSlug: "coffee-latte",
       publish: true,
       items: [
         { id: "it-1", name: "Bakmi Ayam", quantity: 3, bundleSize: 1, unitPrice: 30000 },
@@ -310,9 +313,11 @@ describe("Phase 4 D1 services", () => {
 
     const afterAdmin = await getAdminBillDetail(db, created.id)
     expect(afterAdmin.bill.merchant).toBe("Bakmi GM Kemang")
+    expect(afterAdmin.bill.bossSlug).toBe("coffee-latte")
     expect(afterAdmin.bill.imageObjectKey).toBe("receipts/bakmi-1.webp")
 
     const afterPublic = await getPublicBillDetail(db, created.publicId)
+    expect(afterPublic.bill.bossSlug).toBe("coffee-latte")
     expect(afterPublic.bill.splits).toHaveLength(3)
     const aliceSplit = afterPublic.bill.splits.find((s) => s.playerId === alice.id)
     const bobSplit = afterPublic.bill.splits.find((s) => s.playerId === bob.id)
