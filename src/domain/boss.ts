@@ -14,6 +14,7 @@ export const BOSS_SLUGS = [
   "coffee-latte",
   "warkop-tarik",
   "martabak-kari",
+  "ricebox-sei",
 ] as const
 
 export type BossSlug = (typeof BOSS_SLUGS)[number]
@@ -55,6 +56,11 @@ export const BOSS_CATALOG: readonly BossDefinition[] = [
     slug: "martabak-kari",
     name: "Martabak Titan",
     subtitle: "Martabak telur & kuah kari",
+  },
+  {
+    slug: "ricebox-sei",
+    name: "Ricebox Warlord",
+    subtitle: "Smoked sei beef & sambal luat",
   },
 ] as const
 

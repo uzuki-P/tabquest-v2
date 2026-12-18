@@ -73,6 +73,7 @@ describe("bill boss health stages", () => {
       "coffee-latte",
       "warkop-tarik",
       "martabak-kari",
+      "ricebox-sei",
     ])
     expect(isBossSlug("warceh-panglima-mie")).toBe(true)
     expect(isBossSlug("bakery-croissant")).toBe(true)
@@ -80,6 +81,7 @@ describe("bill boss health stages", () => {
     expect(isBossSlug("coffee-latte")).toBe(true)
     expect(isBossSlug("warkop-tarik")).toBe(true)
     expect(isBossSlug("martabak-kari")).toBe(true)
+    expect(isBossSlug("ricebox-sei")).toBe(true)
     expect(isBossSlug("unknown-boss")).toBe(false)
 
     expect(resolveBossSlug("warceh-panglima-mie")).toBe("warceh-panglima-mie")
