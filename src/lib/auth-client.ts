@@ -1,7 +1,7 @@
 import { adminClient } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 
-import { SHOO_PROVIDER_ID } from "@/lib/auth-policy"
+import { SIGNET_PROVIDER_ID } from "@/lib/auth-policy"
 
 export const authClient = createAuthClient({
   plugins: [adminClient()],
@@ -10,13 +10,13 @@ export const authClient = createAuthClient({
 export const { useSession, signIn, signOut } = authClient
 
 /**
- * Primary login: starts the Shoo OIDC + PKCE flow via Better Auth.
+ * Primary login: starts the Signet OIDC + PKCE flow via Better Auth.
  * In Better Auth v1.7+, `genericOAuth` registers providers as first-class
  * social providers using the standard `signIn.social` endpoint.
  */
-export function signInWithShoo(callbackURL = "/") {
+export function signInWithSignet(callbackURL = "/") {
   return authClient.signIn.social({
-    provider: SHOO_PROVIDER_ID,
+    provider: SIGNET_PROVIDER_ID,
     callbackURL,
   })
 }

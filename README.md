@@ -29,7 +29,7 @@ Divide group orders fairly across your squad, track who owes what in real time, 
   - **Collect All** slide-over desk for 1-click multi-bill settlement with tip attribution.
   - **Players & Moderation** (account pre-linking by email, rounding-rupiah assignee, avatar moderation, and username lock/force).
   - **White-label Branding & Payment Methods** (logged-in users only).
-- **Zero-Password Auth:** Better Auth on D1 with **Shoo (`https://shoo.dev`)** OIDC + PKCE as zero-setup primary login (plus optional direct Google OAuth fallback) and strict single-admin access via `ADMIN_EMAIL`.
+- **Zero-Password Auth:** Better Auth on D1 with **Signet (`https://signet.uzuki-p.my.id`)** OIDC + PKCE as zero-setup primary login (plus optional direct Google OAuth fallback) and strict single-admin access via `ADMIN_EMAIL`.
 
 ---
 
@@ -39,7 +39,7 @@ Divide group orders fairly across your squad, track who owes what in real time, 
 - **Runtime:** Cloudflare Workers (`@cloudflare/vite-plugin` + `wrangler`)
 - **Database:** Cloudflare D1 + Drizzle ORM (`db.batch` atomic writes, partial indexes)
 - **Object Storage:** Cloudflare R2 (receipt images & custom player avatars)
-- **Auth:** Better Auth (`drizzleAdapter` + `admin` + `genericOAuth` for Shoo)
+- **Auth:** Better Auth (`drizzleAdapter` + `admin` + `genericOAuth` for Signet)
 - **Styling:** Tailwind CSS v4 + Base UI primitives + Phosphor Icons
 
 ---
@@ -73,7 +73,7 @@ BETTER_AUTH_SECRET=<generate with: openssl rand -base64 32>
 ADMIN_EMAIL=you@example.com
 ```
 
-> Primary login uses **Shoo (`https://shoo.dev`)** OIDC + PKCE and requires no OAuth app credentials. To optionally enable direct Google OAuth, see [docs/setup-google-oauth.md](docs/setup-google-oauth.md).
+> Primary login uses **Signet (`https://signet.uzuki-p.my.id`)** OIDC + PKCE and requires no OAuth app credentials. To optionally enable direct Google OAuth, see [docs/setup-google-oauth.md](docs/setup-google-oauth.md).
 
 ### 3. Apply local D1 migrations
 

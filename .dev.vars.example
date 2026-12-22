@@ -1,12 +1,12 @@
 # Local Cloudflare Workers / Wrangler dev secrets.
 # Copy this file to `.dev.vars` (gitignored) and fill in your local values.
-# Primary login uses Shoo (https://shoo.dev) with zero OAuth app credentials.
+# Primary login uses Signet (https://signet.uzuki-p.my.id) with zero OAuth app credentials.
 
 BETTER_AUTH_URL=http://localhost:3000
 BETTER_AUTH_SECRET=replace-with-32-byte-random-secret
 ADMIN_EMAIL=admin@example.com
 
-# Optional direct Google OAuth fallback (leave commented out to use Shoo only):
+# Optional direct Google OAuth fallback (leave commented out to use Signet only):
 # GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 # GOOGLE_CLIENT_SECRET=your-google-client-secret
 

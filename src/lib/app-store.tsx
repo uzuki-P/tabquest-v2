@@ -21,7 +21,7 @@ import type {
   StandingChangeSummary,
 } from "@/domain/types"
 import { getPlayerUnpaidTotal } from "@/domain/types"
-import { signInWithShoo, signOut, useSession } from "@/lib/auth-client"
+import { signInWithSignet, signOut, useSession } from "@/lib/auth-client"
 import { DEFAULT_BRANDING } from "@/lib/branding"
 import type { AppBranding } from "@/lib/branding"
 import { todayJakarta } from "@/lib/time"
@@ -709,7 +709,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         (typeof window !== "undefined" ? window.location.pathname : "/")
       setSigningIn(true)
       try {
-        await signInWithShoo(target)
+        await signInWithSignet(target)
       } catch (err) {
         setSigningIn(false)
         pushToast(err instanceof Error ? err.message : "Sign-in failed.")

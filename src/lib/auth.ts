@@ -8,9 +8,9 @@ import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { createDb } from "@/db"
 import { account, session, user, verification } from "@/db/schema"
 import {
-  SHOO_DEFAULT_BASE_URL,
-  SHOO_PROVIDER_ID,
-  deriveShooClientId,
+  SIGNET_DEFAULT_BASE_URL,
+  SIGNET_PROVIDER_ID,
+  deriveSignetClientId,
   isAdminEmail,
   normalizeEmail,
   resolveUserRole,
@@ -21,8 +21,8 @@ export interface AuthEnv {
   DB: D1Database
   BETTER_AUTH_SECRET?: string
   BETTER_AUTH_URL?: string
-  SHOO_BASE_URL?: string
-  SHOO_CLIENT_ID?: string
+  SIGNET_BASE_URL?: string
+  SIGNET_CLIENT_ID?: string
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
   ADMIN_EMAIL?: string
@@ -32,8 +32,8 @@ export interface AuthEnv {
  * Creates a request-scoped Better Auth instance bound to Cloudflare D1.
  *
  * Login providers:
- * - Primary: Shoo (`https://shoo.dev`) via OIDC + PKCE (`genericOAuth`), zero
- *   OAuth app credentials required.
+ * - Primary: Signet (`https://signet.uzuki-p.my.id`) via OIDC + PKCE (`genericOAuth`),
+ *   zero OAuth app credentials required.
  * - Optional fallback: direct Google OAuth when `GOOGLE_CLIENT_ID` and
  *   `GOOGLE_CLIENT_SECRET` are configured.
  *
@@ -45,10 +45,13 @@ export interface AuthEnv {
 export function createAuth(workerEnv: AuthEnv = env) {
   const db = createDb(workerEnv.DB)
   const baseURL = workerEnv.BETTER_AUTH_URL?.trim() || undefined
-  const shooBaseUrl = (
-    workerEnv.SHOO_BASE_URL?.trim() || SHOO_DEFAULT_BASE_URL
+  const signetBaseUrl = (
+    workerEnv.SIGNET_BASE_URL?.trim() || SIGNET_DEFAULT_BASE_URL
   ).replace(/\/+$/, "")
-  const shooClientId = deriveShooClientId(baseURL, workerEnv.SHOO_CLIENT_ID)
+  const signetClientId = deriveSignetClientId(
+    baseURL,
+    workerEnv.SIGNET_CLIENT_ID
+  )
   const googleClientId = workerEnv.GOOGLE_CLIENT_ID?.trim()
   const googleClientSecret = workerEnv.GOOGLE_CLIENT_SECRET?.trim()
 
@@ -131,19 +134,13 @@ export function createAuth(workerEnv: AuthEnv = env) {
       genericOAuth({
         config: [
           {
-            providerId: SHOO_PROVIDER_ID,
-            name: "Shoo",
-            discoveryUrl: `${shooBaseUrl}/.well-known/openid-configuration`,
-            clientId: shooClientId,
+            providerId: SIGNET_PROVIDER_ID,
+            name: "Signet",
+            discoveryUrl: `${signetBaseUrl}/.well-known/openid-configuration`,
+            clientId: signetClientId,
             pkce: true,
             scopes: ["openid", "profile", "email"],
-            authorizationUrlParams: {
-              pii: "true",
-            },
             requireIdTokenVerification: true,
-            // Shoo's OIDC discovery claims do not include `nonce`; PKCE S256
-            // + state + JWKS ES256 ID token verification still protect the flow.
-            disableIdTokenNonceBinding: true,
           },
         ],
       }),

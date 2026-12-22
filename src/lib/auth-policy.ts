@@ -5,14 +5,15 @@ import { players, user } from "@/db/schema"
 
 export type AppRole = "admin" | "user"
 
-export const SHOO_PROVIDER_ID = "shoo"
-export const SHOO_DEFAULT_BASE_URL = "https://shoo.dev"
+export const SIGNET_PROVIDER_ID = "signet"
+export const SIGNET_DEFAULT_BASE_URL = "https://signet.uzuki-p.my.id"
 
 /**
- * Derives the Shoo OIDC `client_id` from the app's public origin (`origin:<url>`),
- * matching Shoo's public-client convention, unless overridden via `SHOO_CLIENT_ID`.
+ * Derives the Signet OIDC `client_id` from the app's public origin (`origin:<url>`),
+ * matching Signet's public-client audience convention, unless overridden via
+ * `SIGNET_CLIENT_ID`.
  */
-export function deriveShooClientId(
+export function deriveSignetClientId(
   baseUrl: string | null | undefined,
   explicitClientId?: string | null
 ): string {

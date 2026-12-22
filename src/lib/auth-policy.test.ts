@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite"
 import type { Database } from "@/db"
 import * as schema from "@/db/schema"
 import {
-  deriveShooClientId,
+  deriveSignetClientId,
   isAdminEmail,
   normalizeEmail,
   resolveUserRole,
@@ -79,16 +79,16 @@ describe("auth policy helpers", () => {
     expect(resolveUserRole("boss@tabquest.id", undefined)).toBe("user")
   })
 
-  it("derives Shoo origin-scoped client_id from BETTER_AUTH_URL or explicit override", () => {
-    expect(deriveShooClientId("https://tabquest.example.com/some/path")).toBe(
+  it("derives Signet origin-scoped client_id from BETTER_AUTH_URL or explicit override", () => {
+    expect(deriveSignetClientId("https://tabquest.example.com/some/path")).toBe(
       "origin:https://tabquest.example.com"
     )
-    expect(deriveShooClientId("http://localhost:3000")).toBe(
+    expect(deriveSignetClientId("http://localhost:3000")).toBe(
       "origin:http://localhost:3000"
     )
-    expect(deriveShooClientId(undefined)).toBe("origin:http://localhost:3000")
+    expect(deriveSignetClientId(undefined)).toBe("origin:http://localhost:3000")
     expect(
-      deriveShooClientId("https://tabquest.example.com", "custom-client")
+      deriveSignetClientId("https://tabquest.example.com", "custom-client")
     ).toBe("custom-client")
   })
 })

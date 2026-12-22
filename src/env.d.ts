@@ -7,8 +7,8 @@ declare namespace Cloudflare {
   interface Env {
     BETTER_AUTH_SECRET?: string
     BETTER_AUTH_URL?: string
-    SHOO_BASE_URL?: string
-    SHOO_CLIENT_ID?: string
+    SIGNET_BASE_URL?: string
+    SIGNET_CLIENT_ID?: string
     GOOGLE_CLIENT_ID?: string
     GOOGLE_CLIENT_SECRET?: string
     ADMIN_EMAIL?: string
